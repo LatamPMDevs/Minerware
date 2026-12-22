@@ -61,3 +61,11 @@ jobs:
       - name: PHPUnit
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: composer test
+
+      # Regenerating must not change any committed file.
+      - name: Generated constants match their sources
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          composer generate-translation-keys
+          composer generate-permissions
+          git diff --exit-code -- src
