@@ -23,8 +23,12 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\microgame;
 
 use InvalidArgumentException;
+use LatamPMDevs\minerware\microgame\normal\FillTheTank;
+use LatamPMDevs\minerware\microgame\normal\MineOre;
+use LatamPMDevs\minerware\microgame\normal\NerdPole;
 use LatamPMDevs\minerware\microgame\normal\PlatformPlummet;
 use LatamPMDevs\minerware\microgame\normal\Sneaking;
+use LatamPMDevs\minerware\microgame\normal\StackBlocks;
 use LatamPMDevs\minerware\microgame\normal\StandOnColor;
 use LatamPMDevs\minerware\microgame\normal\StandOnDiamond;
 use pocketmine\utils\SingletonTrait;
@@ -43,8 +47,12 @@ final class MicrogameRegistry {
 	private array $microgames = [];
 
 	public function __construct() {
+		$this->register(FillTheTank::class);
+		$this->register(MineOre::class);
+		$this->register(NerdPole::class);
 		$this->register(PlatformPlummet::class);
 		$this->register(Sneaking::class);
+		$this->register(StackBlocks::class);
 		$this->register(StandOnColor::class);
 		$this->register(StandOnDiamond::class);
 	}
