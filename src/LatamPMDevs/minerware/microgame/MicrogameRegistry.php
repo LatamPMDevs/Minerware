@@ -23,6 +23,10 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\microgame;
 
 use InvalidArgumentException;
+use LatamPMDevs\minerware\microgame\normal\PlatformPlummet;
+use LatamPMDevs\minerware\microgame\normal\Sneaking;
+use LatamPMDevs\minerware\microgame\normal\StandOnColor;
+use LatamPMDevs\minerware\microgame\normal\StandOnDiamond;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\utils\Utils;
 use function array_filter;
@@ -37,6 +41,13 @@ final class MicrogameRegistry {
 
 	/** @var array<class-string<Microgame>, class-string<Microgame>> */
 	private array $microgames = [];
+
+	public function __construct() {
+		$this->register(PlatformPlummet::class);
+		$this->register(Sneaking::class);
+		$this->register(StandOnColor::class);
+		$this->register(StandOnDiamond::class);
+	}
 
 	/**
 	 * @param class-string<Microgame> $class
