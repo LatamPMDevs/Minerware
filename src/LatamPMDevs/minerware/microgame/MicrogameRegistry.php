@@ -24,8 +24,11 @@ namespace LatamPMDevs\minerware\microgame;
 
 use InvalidArgumentException;
 use LatamPMDevs\minerware\microgame\normal\FillTheTank;
+use LatamPMDevs\minerware\microgame\normal\IgniteTNT;
+use LatamPMDevs\minerware\microgame\normal\LastKnightStanding;
 use LatamPMDevs\minerware\microgame\normal\MineOre;
 use LatamPMDevs\minerware\microgame\normal\NerdPole;
+use LatamPMDevs\minerware\microgame\normal\OneInTheChamber;
 use LatamPMDevs\minerware\microgame\normal\PlatformPlummet;
 use LatamPMDevs\minerware\microgame\normal\Sneaking;
 use LatamPMDevs\minerware\microgame\normal\StackBlocks;
@@ -48,8 +51,11 @@ final class MicrogameRegistry {
 
 	public function __construct() {
 		$this->register(FillTheTank::class);
+		$this->register(IgniteTNT::class);
+		$this->register(LastKnightStanding::class);
 		$this->register(MineOre::class);
 		$this->register(NerdPole::class);
+		$this->register(OneInTheChamber::class);
 		$this->register(PlatformPlummet::class);
 		$this->register(Sneaking::class);
 		$this->register(StackBlocks::class);
