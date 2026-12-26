@@ -23,6 +23,9 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\microgame;
 
 use InvalidArgumentException;
+use LatamPMDevs\minerware\microgame\boss\BowSpleef;
+use LatamPMDevs\minerware\microgame\boss\ColorFloor;
+use LatamPMDevs\minerware\microgame\boss\TNTRun;
 use LatamPMDevs\minerware\microgame\normal\FillTheTank;
 use LatamPMDevs\minerware\microgame\normal\IgniteTNT;
 use LatamPMDevs\minerware\microgame\normal\LastKnightStanding;
@@ -61,6 +64,10 @@ final class MicrogameRegistry {
 		$this->register(StackBlocks::class);
 		$this->register(StandOnColor::class);
 		$this->register(StandOnDiamond::class);
+
+		$this->register(BowSpleef::class);
+		$this->register(ColorFloor::class);
+		$this->register(TNTRun::class);
 	}
 
 	/**
