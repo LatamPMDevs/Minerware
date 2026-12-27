@@ -38,7 +38,7 @@ use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
 
 /**
- * The floor is TNT, and arrows on fire light it. Whoever is still on the platform when the time is over wins.
+ * The floor is TNT, and arrows on fire light it. Whoever hasn't reached the void when the time is over wins.
  */
 final class BowSpleef extends Microgame {
 	use LosesInVoid;
@@ -74,7 +74,7 @@ final class BowSpleef extends Microgame {
 	}
 
 	protected function onTimeUp() : void {
-		$this->finishWithSurvivors();
+		$this->finish(remainingWin: true); // also those who are falling
 	}
 
 	protected function sendSummary(Player $player) : void {
