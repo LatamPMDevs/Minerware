@@ -33,8 +33,6 @@ use pocketmine\world\World;
  */
 final class ArenaWalls {
 
-	private const HEIGHT = 30; //blocks above the platform
-
 	public function __construct(
 		private readonly MinerwareMap $map,
 		private readonly World $world
@@ -47,7 +45,7 @@ final class ArenaWalls {
 	public function raise(StageJournal $journal) : void {
 		$block = VanillaBlocks::INVISIBLE_BEDROCK();
 		$min = $this->map->getPlatformMinPos()->subtract(1, 0, 1);
-		$max = $this->map->getPlatformMaxPos()->add(1, self::HEIGHT, 1);
+		$max = $this->map->getPlatformMaxPos()->add(1, MinerwareMap::PLAYABLE_HEIGHT, 1);
 		$changes = new BlockChanges($this->world);
 
 		$changes->addFill($min, new Vector3($min->x, $max->y, $max->z), $block);

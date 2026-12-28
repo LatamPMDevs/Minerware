@@ -28,6 +28,7 @@ use IvanCraft623\Ludus\arena\phase\PhasePolicy;
 use IvanCraft623\Ludus\gameplay\Countdown;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\arena\phase\IngamePhase;
+use LatamPMDevs\minerware\arena\PlayableArea;
 use LatamPMDevs\minerware\arena\stage\StageJournal;
 use LatamPMDevs\minerware\block\BlockChanges;
 use LatamPMDevs\minerware\event\MicrogameEndEvent;
@@ -74,6 +75,8 @@ abstract class Microgame extends ArenaEventHandler {
 	/** Writes the blocks the game changes, and undoes them when it ends. */
 	protected readonly StageJournal $journal;
 
+	private PlayableArea $playableArea;
+
 	private int $elapsedTicks = 0; //with the stage ready
 
 	/** @var array<int, Player> by entity ID */
@@ -89,6 +92,7 @@ abstract class Microgame extends ArenaEventHandler {
 		$this->translator = $this->messenger->getTranslator();
 		$this->countdown = new Countdown();
 		$this->journal = new StageJournal($arena->getWorld(), $arena->getBuildTracker());
+		$this->playableArea = $this->createPlayableArea();
 	}
 
 	/**
@@ -120,11 +124,28 @@ abstract class Microgame extends ArenaEventHandler {
 	}
 
 	/**
+	 * Where players can interact with or change blocks. Defaults to the platform and the space above it.
+	 */
+	protected function createPlayableArea() : PlayableArea {
+		return $this->arena->getMap()->getDefaultPlayableArea();
+	}
+
+	public function getPlayableArea() : PlayableArea {
+		return $this->playableArea;
+	}
+
+	protected function setPlayableArea(PlayableArea $area) : void {
+		$this->playableArea = $area;
+	}
+
+	/**
 	 * @internal used by {@see IngamePhase}
 	 */
 	final public function getPolicy() : PhasePolicy {
 		$actions = $this->getAllowedActions();
 		$isAllowed = static fn (PlayerAction $action) : bool => array_search($action, $actions, true) !== false;
+		$cages = $this->arena->getCages();
+		$playableArea = $cages->isRaised() ? $this->playableArea->exclude($cages->getArea()) : $this->playableArea;
 
 		return new PhasePolicy(
 			allowBlockBreak: $isAllowed(PlayerAction::BREAK_BLOCKS),
@@ -136,7 +157,8 @@ abstract class Microgame extends ArenaEventHandler {
 			allowItemDrop: $isAllowed(PlayerAction::DROP_ITEMS),
 			allowItemPickup: $isAllowed(PlayerAction::PICK_UP_ITEMS),
 			allowInventoryEdit: $isAllowed(PlayerAction::MOVE_ITEMS),
-			allowBucketFill: $isAllowed(PlayerAction::FILL_BUCKETS)
+			allowBucketFill: $isAllowed(PlayerAction::FILL_BUCKETS),
+			playableArea: $playableArea->toLudusArea()
 		);
 	}
 

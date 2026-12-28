@@ -27,6 +27,7 @@ use IvanCraft623\Ludus\config\ConfigReader;
 use IvanCraft623\Ludus\config\InvalidConfigException;
 use IvanCraft623\Ludus\map\Map;
 use IvanCraft623\Ludus\world\SpawnPoint;
+use LatamPMDevs\minerware\arena\PlayableArea;
 use pocketmine\math\Vector3;
 use function abs;
 use function array_map;
@@ -49,6 +50,7 @@ use function is_array;
 final class MinerwareMap implements Map {
 
 	public const PLATFORM_SIZE = 24; //blocks per side
+	public const PLAYABLE_HEIGHT = 30; //blocks above the platform
 
 	private const MINI_PLATFORMS_PER_SIDE = 3;
 	private const MINI_PLATFORM_SIZE = 2; //blocks per side
@@ -72,6 +74,8 @@ final class MinerwareMap implements Map {
 
 	/** @var list<list<Vector3>> */
 	private readonly array $miniPlatforms;
+
+	private readonly PlayableArea $defaultPlayableArea;
 
 	/**
 	 * @param Vector3 $platformCorner1 one corner of the platform, and then the opposite one
@@ -104,6 +108,7 @@ final class MinerwareMap implements Map {
 		$this->platformMaxPos = Vector3::maxComponents($platformCorner1, $platformCorner2);
 
 		$this->miniPlatforms = self::createMiniPlatforms($this->platformMinPos);
+		$this->defaultPlayableArea = PlayableArea::cuboid($this->platformMinPos, $this->platformMaxPos->up(self::PLAYABLE_HEIGHT));
 	}
 
 	/**
@@ -183,6 +188,13 @@ final class MinerwareMap implements Map {
 
 	public function getPlatformMaxPos() : Vector3 {
 		return $this->platformMaxPos;
+	}
+
+	/**
+	 * The platform and the space above it, excluding the surrounding scenery.
+	 */
+	public function getDefaultPlayableArea() : PlayableArea {
+		return $this->defaultPlayableArea;
 	}
 
 	/**

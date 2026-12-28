@@ -26,6 +26,7 @@ use IvanCraft623\Ludus\gameplay\PlayerScores;
 use IvanCraft623\Ludus\item\ItemTag;
 use IvanCraft623\Ludus\player\PlayerEquipment;
 use LatamPMDevs\minerware\arena\Arena;
+use LatamPMDevs\minerware\arena\PlayableArea;
 use LatamPMDevs\minerware\block\BlockChanges;
 use LatamPMDevs\minerware\entity\ColorMissile;
 use LatamPMDevs\minerware\item\SpecialItems;
@@ -107,6 +108,12 @@ final class ColorFloor extends Microgame {
 
 	public function getAllowedActions() : array {
 		return [PlayerAction::USE_BLOCKS];
+	}
+
+	protected function createPlayableArea() : PlayableArea {
+		$map = $this->arena->getMap();
+
+		return PlayableArea::cuboid($map->getPlatformMinPos(), $map->getPlatformMaxPos());
 	}
 
 	protected function getGameMode() : GameMode {
@@ -271,9 +278,11 @@ final class ColorFloor extends Microgame {
 		$position->y = $this->arena->getMap()->getPlatformMinPos()->y; // also when it hits a player
 		$block = $this->arena->getWorld()->getBlock($position);
 
-		$this->floor->paint($block, $color);
-		foreach ($block->getHorizontalSides() as $side) {
-			$this->floor->paint($side, $color);
+		$area = $this->getPlayableArea();
+		foreach ([$block, ...$block->getHorizontalSides()] as $target) {
+			if ($area->containsBlock($target->getPosition())) {
+				$this->floor->paint($target, $color);
+			}
 		}
 	}
 }

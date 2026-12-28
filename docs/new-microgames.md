@@ -80,6 +80,7 @@ Every microgame needs `getNameKey()`, `getType()`, `getDurationSeconds()` and `s
 | To | Override |
 | :--- | :--- |
 | Let players do more than walk | `getAllowedActions()` and `getGameMode()` |
+| Change where players can edit or use blocks | `createPlayableArea()`, or `setPlayableArea()` later, with `PlayableArea` (raised cages are always excluded) |
 | Give them items, or tell them what to do | `preparePlayer()`, with `sendStartTitle()` |
 | Give more points to the winners | `getRewardPoints()` |
 | Keep them on the platform, or do without the cages | `prepareSurroundings()`, with `$this->arena->getWalls()->raise($this->journal)`, or the same with `getCages()` |
