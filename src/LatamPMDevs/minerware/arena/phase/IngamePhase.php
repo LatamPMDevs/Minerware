@@ -117,13 +117,9 @@ final class IngamePhase extends PlayingPhase {
 	}
 
 	private function clearArena() : void {
-		$cages = $this->arena->getCages();
-
 		foreach ($this->arena->getPlayers()->getActivePlayers() as $player) {
 			$this->arena->resetPlayer($player, GameMode::ADVENTURE);
-			if ($cages->contains($player)) {
-				$player->teleport($this->arena->selectSpawn($player));
-			}
+			$player->teleport($this->arena->selectSpawn($player));
 		}
 		foreach ($this->arena->getWorld()->getEntities() as $entity) {
 			if (!$entity instanceof Player) {
@@ -131,7 +127,7 @@ final class IngamePhase extends PlayingPhase {
 			}
 		}
 
-		$cages->reset();
+		$this->arena->getCages()->reset();
 	}
 
 	protected function getMicrogameLine(Player $player) : string {
