@@ -1,0 +1,6 @@
+name: StandOnGold
+version: 1.0.0
+main: StandOnGold\Main
+api: "5.0.0"
+depend: Minerware
+description: "Adds a microgame to Minerware"

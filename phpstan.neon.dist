@@ -9,5 +9,6 @@ parameters:
     treatPhpDocTypesAsCertain: false
     paths:
         - src
+        - examples
         - tests
         - tools
