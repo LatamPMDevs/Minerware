@@ -68,6 +68,7 @@ final class PlayerSqlTest extends TestCase {
 		$this->execute("table.players");
 		$this->execute("table.days");
 		$this->execute("table.languages");
+		$this->execute("table.skins");
 	}
 
 	/**
@@ -86,7 +87,7 @@ final class PlayerSqlTest extends TestCase {
 	}
 
 	/**
-	 * @param array<string, int|string> $variables
+	 * @param array<string, int|string|list<string>> $variables
 	 *
 	 * @return list<Row>
 	 */
@@ -216,13 +217,33 @@ final class PlayerSqlTest extends TestCase {
 		self::assertSame([], $this->execute("data.languages.get", ["uuid" => self::BOB]));
 	}
 
+	public function testEachPlayerHasOneSkin() : void {
+		$this->execute("data.skins.set", ["uuid" => self::ALICE, "skin" => "old", "savedAt" => 100]);
+		$this->execute("data.skins.set", ["uuid" => self::ALICE, "skin" => "new", "savedAt" => 200]);
+
+		self::assertSame([["skin" => "new"]], $this->execute("data.skins.get", ["uuid" => self::ALICE]));
+		self::assertSame([], $this->execute("data.skins.get", ["uuid" => self::BOB]));
+	}
+
+	public function testOnlyOldSkinsOfNobodyInALeaderboardAreDeleted() : void {
+		$carol = "00000000-0000-0000-0000-000000000003";
+		$this->execute("data.skins.set", ["uuid" => self::ALICE, "skin" => "best", "savedAt" => 100]);
+		$this->execute("data.skins.set", ["uuid" => self::BOB, "skin" => "old", "savedAt" => 100]);
+		$this->execute("data.skins.set", ["uuid" => $carol, "skin" => "recent", "savedAt" => 200]);
+
+		$this->execute("data.skins.deleteUnused", ["savedBefore" => 200, "keptUuids" => [self::ALICE]]);
+		self::assertCount(1, $this->execute("data.skins.get", ["uuid" => self::ALICE]));
+		self::assertCount(0, $this->execute("data.skins.get", ["uuid" => self::BOB]));
+		self::assertCount(1, $this->execute("data.skins.get", ["uuid" => $carol]));
+	}
+
 	/**
 	 * MySQL doesn't run here, so its queries must be the ones of SQLite, except for what each one writes in its own way.
 	 */
 	public function testMySqlHasTheSameQueries() : void {
 		$getText = static fn (GenericStatement $statement) : string => str_replace(
-			["ON CONFLICT(uuid) DO UPDATE SET", "ON CONFLICT(uuid, day) DO UPDATE SET", "INSERT OR REPLACE INTO"],
-			["ON DUPLICATE KEY UPDATE", "ON DUPLICATE KEY UPDATE", "REPLACE INTO"],
+			["ON CONFLICT(uuid) DO UPDATE SET", "ON CONFLICT(uuid, day) DO UPDATE SET", "INSERT OR REPLACE INTO", "MEDIUMTEXT  "],
+			["ON DUPLICATE KEY UPDATE", "ON DUPLICATE KEY UPDATE", "REPLACE INTO", "TEXT        "],
 			implode("\n", $statement->getQuery())
 		);
 		$getVariables = static fn (GenericStatement $statement) : array => array_keys($statement->getVariables());

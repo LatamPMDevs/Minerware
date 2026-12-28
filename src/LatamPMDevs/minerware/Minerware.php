@@ -56,6 +56,7 @@ use LatamPMDevs\minerware\statistics\StatisticsListener;
 use LatamPMDevs\minerware\storage\DatabaseConnectException;
 use LatamPMDevs\minerware\storage\PlayerDatabase;
 use LatamPMDevs\minerware\storage\PlayerStorage;
+use LatamPMDevs\minerware\storage\SkinStorage;
 use pocketmine\player\Player;
 use pocketmine\plugin\DisablePluginException;
 use pocketmine\plugin\PluginBase;
@@ -70,6 +71,7 @@ final class Minerware extends PluginBase {
 	private const WORLD_TEMPLATES_FOLDER = "templates"; //the worlds of the maps, ready to copy
 
 	private const LEADERBOARD_REFRESH_TICKS = 60 * Server::TARGET_TICKS_PER_SECOND;
+	private const SKIN_CLEANUP_TICKS = 60 * 60 * Server::TARGET_TICKS_PER_SECOND;
 
 	private const PREFIX = "minerware"; //of its worlds and entities
 	private const EVERYONE_CHAT_PREFIX = "!";
@@ -113,6 +115,7 @@ final class Minerware extends PluginBase {
 		JoinManager::getInstance()->enable();
 
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask($this->leaderboards->refresh(...)), self::LEADERBOARD_REFRESH_TICKS);
+		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(SkinStorage::getInstance()->deleteUnusedSkins(...)), self::SKIN_CLEANUP_TICKS);
 	}
 
 	protected function onDisable() : void {
@@ -160,6 +163,7 @@ final class Minerware extends PluginBase {
 	private function createStorage(Settings $settings) : void {
 		$this->playerDatabase = new PlayerDatabase($this, $settings->getDatabase());
 		PlayerStorage::setInstance(new PlayerStorage($this->playerDatabase, $this->getLogger()));
+		SkinStorage::setInstance(new SkinStorage($this->playerDatabase, PlayerStorage::getInstance(), $this->getLogger()));
 	}
 
 	private function createLeaderboards() : void {
@@ -167,7 +171,7 @@ final class Minerware extends PluginBase {
 			Messenger::getInstance()->send($player, TranslationKeys::NPC_REMOVED);
 		});
 
-		$factory = new LeaderboardFactory($this, PlayerStorage::getInstance(), Messenger::getInstance(), $this->removalRequests);
+		$factory = new LeaderboardFactory($this, PlayerStorage::getInstance(), SkinStorage::getInstance(), Messenger::getInstance(), $this->removalRequests);
 
 		$this->leaderboards = $factory->createLeaderboards();
 		LeaderboardManager::registerEntities(self::PREFIX, fn () : LeaderboardManager => $this->leaderboards);
@@ -224,7 +228,7 @@ final class Minerware extends PluginBase {
 	private function registerListeners(Settings $settings, ArenaAdminForm $adminForm) : void {
 		$pluginManager = $this->getServer()->getPluginManager();
 
-		$pluginManager->registerEvents(new StatisticsListener(PlayerStorage::getInstance(), $this->leaderboards->refresh(...)), $this);
+		$pluginManager->registerEvents(new StatisticsListener(PlayerStorage::getInstance(), SkinStorage::getInstance(), $this->leaderboards->refresh(...)), $this);
 		$pluginManager->registerEvents(new AdminPanelListener(ArenaManager::getInstance(), $adminForm, Messenger::getInstance()), $this);
 		$pluginManager->registerEvents(new LanguageListener(PlayerStorage::getInstance(), Messenger::getInstance()->getTranslator()), $this);
 

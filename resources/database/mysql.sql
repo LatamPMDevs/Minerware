@@ -35,6 +35,14 @@
 			locale VARCHAR(8)  NOT NULL
 		);
 	-- #}
+	-- #{ skins
+		CREATE TABLE IF NOT EXISTS MinerwareSkins
+		(
+			uuid    VARCHAR(36) PRIMARY KEY NOT NULL,
+			skin    MEDIUMTEXT  NOT NULL,
+			savedAt BIGINT      NOT NULL
+		);
+	-- #}
 -- #}
 
 -- #{ data
@@ -139,6 +147,24 @@
 			-- # :locale string
 			REPLACE INTO MinerwareLanguages(uuid, locale)
 			VALUES (:uuid, :locale);
+		-- #}
+	-- #}
+	-- #{ skins
+		-- #{ get
+			-- # :uuid string
+			SELECT skin FROM MinerwareSkins WHERE uuid = :uuid;
+		-- #}
+		-- #{ set
+			-- # :uuid string
+			-- # :skin string
+			-- # :savedAt int
+			REPLACE INTO MinerwareSkins(uuid, skin, savedAt)
+			VALUES (:uuid, :skin, :savedAt);
+		-- #}
+		-- #{ deleteUnused
+			-- # :savedBefore int
+			-- # :keptUuids list:string
+			DELETE FROM MinerwareSkins WHERE savedAt < :savedBefore AND uuid NOT IN :keptUuids;
 		-- #}
 	-- #}
 -- #}

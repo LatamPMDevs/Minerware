@@ -30,6 +30,7 @@ use LatamPMDevs\minerware\event\PlayerLeaveArenaEvent;
 use LatamPMDevs\minerware\event\PlayerWinMicrogameEvent;
 use LatamPMDevs\minerware\microgame\MicrogameType;
 use LatamPMDevs\minerware\storage\PlayerStorage;
+use LatamPMDevs\minerware\storage\SkinStorage;
 use pocketmine\event\Listener;
 use pocketmine\player\Player;
 use WeakMap;
@@ -48,6 +49,7 @@ final class StatisticsListener implements Listener {
 	 */
 	public function __construct(
 		private readonly PlayerStorage $storage,
+		private readonly SkinStorage $skins,
 		private readonly Closure $onSave
 	) {
 		$this->statistics = new WeakMap();
@@ -126,6 +128,7 @@ final class StatisticsListener implements Listener {
 
 		$statistics->add(Statistic::TIME_PLAYED, $durationSeconds);
 		unset($this->statistics[$player]);
+		$this->skins->savePlayerSkin($player); // first, so it is there once they are in a leaderboard
 		$this->storage->addStatistics($player, $statistics, $this->onSave);
 	}
 }

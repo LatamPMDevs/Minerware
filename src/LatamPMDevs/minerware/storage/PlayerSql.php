@@ -30,6 +30,7 @@ final class PlayerSql {
 	public const TABLE_PLAYERS = "table.players";
 	public const TABLE_DAYS = "table.days";
 	public const TABLE_LANGUAGES = "table.languages";
+	public const TABLE_SKINS = "table.skins";
 	public const DAYS_DELETE_BEFORE = "data.days.deleteBefore";
 	public const PLAYERS_GET = "data.players.get";
 	public const PLAYERS_GET_BY_NAME = "data.players.getByName";
@@ -40,4 +41,7 @@ final class PlayerSql {
 	public const DAYS_ADD = "data.days.add";
 	public const LANGUAGES_GET = "data.languages.get";
 	public const LANGUAGES_SET = "data.languages.set";
+	public const SKINS_GET = "data.skins.get";
+	public const SKINS_SET = "data.skins.set";
+	public const SKINS_DELETE_UNUSED = "data.skins.deleteUnused";
 }

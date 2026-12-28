@@ -27,6 +27,7 @@ use IvanCraft623\Ludus\leaderboard\LeaderboardManager;
 use IvanCraft623\Ludus\leaderboard\LeaderboardSettings;
 use LatamPMDevs\minerware\language\Messenger;
 use LatamPMDevs\minerware\storage\PlayerStorage;
+use LatamPMDevs\minerware\storage\SkinStorage;
 use pocketmine\plugin\PluginBase;
 
 /**
@@ -39,6 +40,7 @@ final class LeaderboardFactory {
 	public function __construct(
 		private readonly PluginBase $plugin,
 		private readonly PlayerStorage $storage,
+		private readonly SkinStorage $skins,
 		private readonly Messenger $messenger,
 		private readonly EntityRemovalRequests $removalRequests
 	) {
@@ -52,7 +54,7 @@ final class LeaderboardFactory {
 	}
 
 	public function createLeaderboards() : LeaderboardManager {
-		return new LeaderboardManager($this->plugin, $this->createAllSettings());
+		return new LeaderboardManager($this->plugin, $this->createAllSettings(), $this->skins->loadSkin(...));
 	}
 
 	/**

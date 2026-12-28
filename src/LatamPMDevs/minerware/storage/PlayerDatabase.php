@@ -37,7 +37,7 @@ use function is_dir;
 use function mkdir;
 
 /**
- * The connection of {@see PlayerStorage}, which only the plugin opens and closes.
+ * The connection of {@see PlayerStorage} and {@see SkinStorage}, which only the plugin opens and closes.
  *
  * @phpstan-import-type DatabaseConfig from Settings
  * @phpstan-type Row array<string, int|float|string|null>
@@ -91,6 +91,7 @@ final class PlayerDatabase {
 		$connector->executeGeneric(PlayerSql::TABLE_PLAYERS);
 		$connector->executeGeneric(PlayerSql::TABLE_DAYS);
 		$connector->executeGeneric(PlayerSql::TABLE_LANGUAGES);
+		$connector->executeGeneric(PlayerSql::TABLE_SKINS);
 		$connector->waitAll(); // with several workers, what comes next could run before the tables exist
 
 		$connector->executeGeneric(PlayerSql::DAYS_DELETE_BEFORE, [
