@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4600d1388ed1533e06fda7b1d947ca9f",
+    "content-hash": "10cf1f2a676e36ec99f4d359bf5e61a4",
     "packages": [
         {
             "name": "adhocore/json-comment",
@@ -689,16 +689,16 @@
         },
         {
             "name": "ivancraft623/ludus",
-            "version": "v0.1.0",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/IvanCraft623/Ludus.git",
-                "reference": "d0f746ae3ade1401e86241919ca6aed1c0e49379"
+                "reference": "43deeda498fec41d2551b8e8a19cb5255ecc53a8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/IvanCraft623/Ludus/zipball/d0f746ae3ade1401e86241919ca6aed1c0e49379",
-                "reference": "d0f746ae3ade1401e86241919ca6aed1c0e49379",
+                "url": "https://api.github.com/repos/IvanCraft623/Ludus/zipball/43deeda498fec41d2551b8e8a19cb5255ecc53a8",
+                "reference": "43deeda498fec41d2551b8e8a19cb5255ecc53a8",
                 "shasum": ""
             },
             "require": {
@@ -744,10 +744,10 @@
             ],
             "description": "A composable PocketMine-MP API 5 virion for minigames: arenas, phases, world templates and matchmaking, plus optional waiting lobbies, map editors, signs, NPCs and leaderboards.",
             "support": {
-                "source": "https://github.com/IvanCraft623/Ludus/tree/v0.1.0",
+                "source": "https://github.com/IvanCraft623/Ludus/tree/v0.2.0",
                 "issues": "https://github.com/IvanCraft623/Ludus/issues"
             },
-            "time": "2026-12-28T03:42:00+00:00"
+            "time": "2026-12-28T17:53:22+00:00"
         },
         {
             "name": "latampmdevs/formapi",
