@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\CortexPE\Commando\args\RawStringArgument;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\join\JoinService;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\CortexPE\Commando\args\RawStringArgument;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\join\JoinService;
 use LatamPMDevs\minerware\command\PlayerSubCommand;
 use LatamPMDevs\minerware\language\Messenger;
 use LatamPMDevs\minerware\language\TranslationKeys;

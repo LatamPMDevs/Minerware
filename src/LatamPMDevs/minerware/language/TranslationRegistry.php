@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\language;
 
 use InvalidArgumentException;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Language;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\languages\Language;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\languages\Translator;
 use pocketmine\utils\SingletonTrait;
 use function array_intersect_key;
 use function array_key_first;

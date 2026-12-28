@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\admin;
 
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Tag;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\jojoe77777\FormAPI\SimpleForm;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\EnderGames\EnderStyle\Tag;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\jojoe77777\FormAPI\SimpleForm;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\language\Messenger;
 use LatamPMDevs\minerware\language\Placeholders;

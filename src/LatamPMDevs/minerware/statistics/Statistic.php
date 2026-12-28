@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\statistics;
 
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\languages\Translator;
 use LatamPMDevs\minerware\language\DurationFormatter;
 use LatamPMDevs\minerware\language\TranslationKeys;
 use pocketmine\command\CommandSender;

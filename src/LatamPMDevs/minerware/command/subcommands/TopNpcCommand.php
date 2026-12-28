@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\CortexPE\Commando\args\IntegerArgument;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\CortexPE\Commando\args\IntegerArgument;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
 use LatamPMDevs\minerware\command\PlayerSubCommand;
 use LatamPMDevs\minerware\language\Messenger;
 use LatamPMDevs\minerware\language\Placeholders;

@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena;
 
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\ArenaEventHandler;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\BaseArena;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\gameplay\PlayerScores;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\gameplay\spawn\ShuffledSpawnSelector;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\gameplay\spawn\SpawnSelector;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\lobby\ServerLobby;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\option\JoinProperties;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\arena\BaseArena;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\gameplay\PlayerScores;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\gameplay\spawn\ShuffledSpawnSelector;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\gameplay\spawn\SpawnSelector;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\lobby\ServerLobby;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\option\JoinProperties;
 use LatamPMDevs\minerware\arena\handler\CommonEventHandler;
 use LatamPMDevs\minerware\arena\phase\InbetweenPhase;
 use LatamPMDevs\minerware\arena\phase\IngamePhase;

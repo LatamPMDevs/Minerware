@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\args;
 
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\CortexPE\Commando\args\StringEnumArgument;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\CortexPE\Commando\args\StringEnumArgument;
 use LatamPMDevs\minerware\statistics\LeaderboardPeriod;
 use pocketmine\command\CommandSender;
 use function array_column;

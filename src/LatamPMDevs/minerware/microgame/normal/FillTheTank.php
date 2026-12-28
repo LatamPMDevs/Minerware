@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\microgame\normal;
 
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\fakeblocks\FakeBlockManager;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\player\PlayerEquipment;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\fakeblocks\FakeBlockManager;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\player\PlayerEquipment;
 use LatamPMDevs\minerware\block\BlockChanges;
 use LatamPMDevs\minerware\language\Placeholders;
 use LatamPMDevs\minerware\language\TranslationKeys;

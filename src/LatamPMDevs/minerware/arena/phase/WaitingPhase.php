@@ -23,10 +23,10 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\arena\phase;
 
 use Closure;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Tag;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Translator;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\ArenaEventHandler;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\phase\WaitingPhase as LudusWaitingPhase;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\EnderGames\EnderStyle\Tag;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\arena\phase\WaitingPhase as LudusWaitingPhase;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\arena\handler\VoidRescueEventHandler;
 use LatamPMDevs\minerware\arena\stage\StageJournal;

@@ -22,14 +22,14 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena;
 
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\join\ArenaFactory as LudusArenaFactory;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\join\ArenaRequest;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\join\JoinRefusal;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\join\StandardRefusal;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\lobby\ServerLobby;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\map\MapManager;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\option\JoinPreferences;
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\world\ArenaWorldManager;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\join\ArenaFactory as LudusArenaFactory;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\join\ArenaRequest;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\join\JoinRefusal;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\join\StandardRefusal;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\lobby\ServerLobby;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\map\MapManager;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\option\JoinPreferences;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\world\ArenaWorldManager;
 use LatamPMDevs\minerware\map\MinerwareMap;
 use pocketmine\world\World;
 use Ramsey\Uuid\Uuid;

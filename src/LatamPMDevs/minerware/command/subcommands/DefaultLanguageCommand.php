@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Language;
+use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\languages\Language;
 use LatamPMDevs\minerware\command\args\LanguageArgument;
 use LatamPMDevs\minerware\command\MinerwareSubCommand;
 use LatamPMDevs\minerware\language\Messenger;
