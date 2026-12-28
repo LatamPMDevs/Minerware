@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
 use LatamPMDevs\minerware\command\args\LeaderboardPeriodArgument;
 use LatamPMDevs\minerware\command\args\StatisticArgument;
 use LatamPMDevs\minerware\command\PlayerSubCommand;

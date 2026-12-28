@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\microgame\element;
 
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\EnderGames\EnderStyle\TextColor;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\EnderGames\EnderStyle\TextColor;
 use LatamPMDevs\minerware\language\TranslationKeys;
 use pocketmine\block\utils\DyeColor;
 use pocketmine\block\VanillaBlocks;

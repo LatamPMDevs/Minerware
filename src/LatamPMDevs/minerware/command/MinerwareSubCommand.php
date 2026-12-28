@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command;
 
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\CortexPE\Commando\BaseSubCommand;
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\CortexPE\Commando\BaseSubCommand;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\languages\Translator;
 use LatamPMDevs\minerware\language\Messenger;
 
 abstract class MinerwareSubCommand extends BaseSubCommand {

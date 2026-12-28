@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\admin;
 
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\jojoe77777\FormAPI\SimpleForm;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\jojoe77777\FormAPI\SimpleForm;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\language\Messenger;
 use LatamPMDevs\minerware\language\TranslationKeys;

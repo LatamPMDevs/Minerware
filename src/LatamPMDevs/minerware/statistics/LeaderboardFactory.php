@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\statistics;
 
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\entity\EntityRemovalRequests;
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\leaderboard\LeaderboardSettings;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\entity\EntityRemovalRequests;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\leaderboard\LeaderboardSettings;
 use LatamPMDevs\minerware\language\Messenger;
 use LatamPMDevs\minerware\storage\PlayerStorage;
 use LatamPMDevs\minerware\storage\SkinStorage;

@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\microgame\normal;
 
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\EnderGames\EnderStyle\Style;
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\entity\FloatingTextEntity;
-use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\player\PlayerEquipment;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\entity\FloatingTextEntity;
+use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\player\PlayerEquipment;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\block\BlockChanges;
 use LatamPMDevs\minerware\language\TranslationKeys;
