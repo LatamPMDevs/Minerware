@@ -1,58 +1,67 @@
 # AGENTS.md
 
-PocketMine-MP 5 plugin (PHP 8.1+, API 5.0.0): **Minerware**, a CubeCraft-style minigame that rotates quick "microgames" inside disposable arenas. Main class: `LatamPMDevs\minerware\Minerware`.
+**Minerware** is a minigame plugin for PocketMine-MP 5 (PHP 8.2+) and the reference game of Ludus: its code is also an
+example, so keep it simple. Read [docs/new-microgames.md](docs/new-microgames.md) before adding a microgame.
 
-## Setup and checks
+## Checks
 
-- Virions are declared in `composer.json` (v3, no `.poggit.yml`). Run `composer install`. Commando stays on the LatamPMDevs fork's `dev-ready`; do not bump the shared `simple-packet-handler` ref.
-- Style: `php-cs-fixer fix` (version pinned in `ci.yml`). Tabs, `declare(strict_types=1)`, imported functions and classes, LGPL banner on every file.
-- Types: `vendor/bin/phpstan.phar analyze --no-progress` (level 9).
-- Tests: `composer test`. Language files must keep the keys of `en_US.ini`.
-- Phar: `vendor/bin/pharynx -c -i . -p=<out>.phar`.
+```bash
+composer test
+composer analyse                      # PHPStan, level 9
+composer generate-translation-keys    # after changing resources/languages/
+composer generate-permissions         # after changing the permissions of plugin.yml
+php-cs-fixer fix                      # the version of ci.yml
+```
+
+## Layout
+
+| Package | What |
+|---|---|
+| `arena/` | A match: its players, world, score and rules |
+| `arena/phase/` | What happens in each part of a match, in order. `IngamePhase` owns the microgame |
+| `arena/stage/` | What is built in the arena: stages, cages and walls |
+| `arena/handler/` | The events of an arena outside the microgames |
+| `microgame/` | The microgames, their base classes and their queue. `element/` has the pieces they are made of |
+| `block/` | Writes many blocks at once, `async` or `sync` |
+| `join/` | The ways into a match: matchmaking, signs, NPCs and playing again |
+| `map/` | The maps and their editor |
+| `statistics/` | What players did, and its leaderboards |
+| `storage/` | The database of the players: their statistics, their language and the skins of the best |
+| `command/` | A class per subcommand |
+| `admin/` | The panel where admins manage the running arenas: a class per screen |
+| `event/` | What other plugins can listen to |
+| `language/` | The texts, their colors and who reads which language |
+| `item/`, `entity/` | The items players get and the entities of the microgames |
+| (root) | What the whole plugin uses: `Settings` and `Permissions` |
+
+## How it fits together
+
+- `Minerware` creates the services and gives each class only what it uses. Nothing in `arena/` knows `Minerware`:
+  arenas get `ArenaServices`.
+- To change phase, return the next one from `tick()` or call `Arena::setPhase()`. Leaving `IngamePhase`, for whatever
+  reason, ends its microgame and gives the points.
+- Everything a microgame builds goes through its `StageJournal`, which undoes it in a single write.
+- While something is being built (`BuildTracker::isBuilding()`), time stops and players can't change blocks.
+- Other plugins use `getInstance()` of the class that has what they want: [docs/api.md](docs/api.md). Inside this plugin never call
+  it: classes are given what they use. Only `Minerware` creates and connects them.
+- No type of a library can be in what a microgame overrides: its namespace changes in every build. `MatchTester` plays
+  `examples/stand-on-gold` against the built plugin to prove it.
+- The plugin has `load: STARTUP`, so it is enabled before the worlds load: they have its NPCs, and an unknown entity is lost.
+- Everything ticks every tick. What needs less, such as the scoreboard, checks `$elapsedTicks` with `%`.
+- A new statistic is a case of `Statistic` and, in both SQL files, a column in both tables and in every query that names the others:
+  one missing in a `CASE` leaves its leaderboard empty. There are no migrations.
 
 ## Conventions
 
-- No `empty()` or `in_array()`: check explicitly (`=== []`, `isset` on a flipped array).
-- Units in names or trailing comments (`//ticks`, `//seconds`).
-- Broken invariants throw `AssumptionFailedError`. Catch specific exceptions; the one broad `catch` is `Arena::runGuarded()`.
-- Leave a `TODO` instead of speculative code; delete what a change orphans.
-- Docs stay short.
-- Singletons (`SingletonTrait`): `Minerware`, `PlayerStorage`, `MapStorage`, `Settings`, `ArenaManager`, `MicrogameManager`, `MapManager`, `MapTemplates`.
+- No `empty()`, `in_array()` or `random_int()`. Units in names or in a comment (`//ticks`).
+- Broken invariants throw `AssumptionFailedError`. Catch specific exceptions only.
+- `get`, `set`, `is` or `find` in accessors, never "of".
+- Guards first, then a blank line, then blocks separated by blank lines. A variable with one use is defined right above it.
+- Texts are `TranslationKeys` constants, and what is replaced in them is a `Placeholders` one. They have EnderStyle tags
+  (`<ok>`, `<val>`) and never `§`. Every language has the keys and placeholders of `en_US.ini`.
+- Minerware's own look is in `MinerwareTheme`, and other plugins replace it with `Messenger::setTheme()`: no text is written
+  for the style of one server. In code, never write a tag by hand: colors go in the language files, and the few others come from EnderStyle's `Tag`.
+- The database is asked by UUID, never with a `Player`. Whoever asked may have left before the answer: check `isOnline()`.
+- Docs are short and have no em dashes.
 
-## How it runs
-
-```
-ArenaManager ─ Arena ×N ─ ArenaPhase (shared, stateless)
-                        ├ Countdown, Podium, ArenaWalls, StageGate
-                        ├ MicrogameQueue ─ Microgame (current) ─ StageJournal
-                        └ Cage ×2, PointHolder, ScoreboardRenderer
-```
-
-- Two plugin-wide tasks drive everything: `ArenaManager::tick()` (1 s) and `tickMicrogames()` (3 ticks). Each arena step runs in `Arena::runGuarded()`: a throwing arena is logged and closed, the others keep running.
-- **Phases** (`arena/phase/`): `Waiting` → `Starting` → `Inbetween` ⇄ `Ingame` → `Ending`. A phase has a name, a duration, `isLobby()`, a `tick()` and a scoreboard. `Arena::setPhase()` fires `ArenaChangePhaseEvent`. The phase is the only state; there is no status enum.
-- `Inbetween` ends the game when the queue is empty; the last queued game is always a boss. `Ending` requeues everyone into a new arena, then closes this one.
-- **Worlds** (`map/world/`): a map is a 24×24 mid-air platform. Each map zip is opened once as a `MapTemplate`; every arena gets an in-memory copy through `MapWorldProvider` (the world folder holds only a marker file, saves do nothing). The editor keeps real worlds.
-- **Async builds**: all bulk block changes are `Selection`s written by `AsyncBlockManager`. `StageGate::build()` counts them; while any is in flight the arena holds its tick (`Arena::isBuildingStage()`), and a lost callback is released after 30 s.
-
-## Microgames (`arena/microgame/{normal,boss}/`)
-
-Extend `Microgame`; implement `getName`, `getLevel` (`NORMAL`/`BOSS`, sets the points), `getGameDuration` (seconds), `tick`, and usually `start`/`end`. Register in `MicrogameManager::__construct`.
-
-- `start()` builds the stage into `getStageSelection()`, calls `commitStage()`, then `parent::start()` last (it registers the listener when the class `implements Listener`; `end()` unregisters it).
-- `StageJournal` rolls everything back in one merged async write at `end()`: stage builds, `pushStageOperation()` changes, and blocks recorded with `recordOriginalBlock()` before gameplay changes them.
-- Decide players with `win()`, `lose()`, `eliminate($player, $key)` (lose plus message), or `endRound($remainingWin)`. They fire the win/lose events that persist stats; never touch the arrays.
-- `sendOutcome()`, `updateTimeBar()`, `announceResults()` are shared helpers. Traits: `CancelsBuildEvents`, `LosesInVoid`.
-- Reset players with `Utils::initPlayer()` and set the gamemode in `start()`. Guard every listener with `$this->arena->inGame($player)`.
-
-## Joining (`join/`)
-
-All entries go through `Joiner::join()` (permission, already in arena, `join-cooldown`, map filter) and return a `JoinResult`. `JoinSigns` (`[Minerware]` sign), `JoinNpc` (saved entity, registered in `onLoad()`), `/minerware join`. `/minerware npc` places and removes the NPCs and the leaderboard.
-
-## Other
-
-- `ArenaListener` is the only player listener for arenas (`ArenaManager::getArenaOf()` is a player-id map). `SpecialItems` builds the items with a custom behavior (leave bed, editor rod), tagged `minerware:<name>`; their handlers check the tag. `/minerware arena admin` opens `ArenaAdminForm`.
-- `MapEditor`: per-player map editor (chat `setplatform`, `setcages`, `setspawn`, `done`, driven by the `SpecialItems` rod). Maps live in `database/maps/*.json` (`MapData` models, strict JsonMapper) with their zip in `database/backups/`. `resources/maps/<Name>.json` + `.zip` are installed on the first run, never over existing files.
-- Leaderboard: `Leaderboard` caches the top wins from an async query (on start, every minute, and after each win); `LeaderboardText` and `TopPlayerNpc` (a `Human`, so its skin is saved with it) only read the cache. `LeaderboardListener` gives an NPC the skin of its player when they join or change it.
-- Stats: libasynql (`resources/database/*.sql`), keyed by the player's UUID (their name is only stored for display and `/minerware stats <name>`), written from `PlayerDataListener` on arena and microgame events. There are no migrations: delete a database made by an older build.
-- Text: `resources/languages/*.ini` through `Translator`; each player's choice (`/minerware language`) is saved in the database.
-- Config: `resources/config.yml`, versioned by ConfigUpdater (`CONFIG_VERSION = 2`), read through `Settings`. `LanguageStore` loads the language files, `MapStorage` the maps, `PlayerStorage` the database.
+Forms, menus, titles, signs, NPCs and the map editor can only be checked with a real client.
