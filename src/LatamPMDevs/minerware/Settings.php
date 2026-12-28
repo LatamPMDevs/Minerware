@@ -22,49 +22,154 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware;
 
-use pocketmine\utils\SingletonTrait;
-use function is_float;
-use function is_int;
-use function is_string;
-use function max;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\config\ConfigReader;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\config\InvalidConfigException;
+use LatamPMDevs\minerware\arena\Arena;
+use LatamPMDevs\minerware\arena\ArenaRules;
+use LatamPMDevs\minerware\arena\ChatMode;
+use LatamPMDevs\minerware\block\BlockWriting;
+use LatamPMDevs\minerware\language\LanguageStore;
 
 /**
- * The options of config.yml, with a default and a lower limit where it makes sense.
+ * What config.yml says, read once at startup.
+ *
+ * @phpstan-type DatabaseConfig array{
+ * 	type: self::DATABASE_SQLITE|self::DATABASE_MYSQL,
+ * 	sqlite: array{file: string},
+ * 	mysql: array{
+ * 		host: string,
+ * 		port: int,
+ * 		username: string,
+ * 		password: string,
+ * 		schema: string
+ * 	},
+ * 	worker-limit: int
+ * }
  */
-final class Settings {
-	use SingletonTrait;
+final readonly class Settings {
 
-	public function getServerIp() : string {
-		return $this->string("server-ip", "yourserverip.net");
+	private const KEY_BLOCK_WRITING = "block-writing";
+	private const KEY_CHAT = "chat";
+	private const KEY_DATABASE = "database";
+	private const KEY_DATABASE_TYPE = "type";
+
+	public const DATABASE_SQLITE = "sqlite";
+	public const DATABASE_MYSQL = "mysql";
+
+	/**
+	 * @param DatabaseConfig $database what libasynql needs to connect
+	 */
+	private function __construct(
+		private string $defaultLanguage,
+		private string $serverIp,
+		private int $maxArenas,
+		private int $minPlayers,
+		private int $startingTimeSeconds,
+		private float $joinCooldownSeconds,
+		private ChatMode $chatMode,
+		private BlockWriting $blockWriting,
+		private array $database
+	) {
+	}
+
+	/**
+	 * @param array<mixed> $data what config.yml has, still unchecked
+	 *
+	 * @throws InvalidConfigException
+	 */
+	public static function fromArray(array $data) : self {
+		$reader = new ConfigReader($data);
+		$chatMode = $reader->readString(self::KEY_CHAT, ChatMode::MATCH->value);
+		$blockWriting = $reader->readString(self::KEY_BLOCK_WRITING, BlockWriting::ASYNC->value);
+		$settings = new self(
+			defaultLanguage: $reader->readString("default-language", LanguageStore::FALLBACK_LOCALE),
+			serverIp: $reader->readString("server-ip", "yourserverip.net"),
+			maxArenas: $reader->readInt("max-arenas", 15, min: 1),
+			minPlayers: $reader->readInt(ArenaRules::KEY_MIN_PLAYERS, Arena::MIN_PLAYERS, min: Arena::MIN_PLAYERS, max: Arena::MAX_PLAYERS),
+			startingTimeSeconds: $reader->readInt(
+				ArenaRules::KEY_STARTING_TIME,
+				120,
+				min: ArenaRules::MIN_STARTING_TIME_SECONDS,
+				max: ArenaRules::MAX_STARTING_TIME_SECONDS
+			),
+			joinCooldownSeconds: $reader->readFloat("join-cooldown", 2.0, min: 0.0),
+			chatMode: ChatMode::tryFrom($chatMode)
+				?? throw new InvalidConfigException(self::KEY_CHAT, "must be match or server, got $chatMode"),
+			blockWriting: BlockWriting::tryFrom($blockWriting)
+				?? throw new InvalidConfigException(self::KEY_BLOCK_WRITING, "must be async or sync, got $blockWriting"),
+			database: self::readDatabase($reader->readSection(self::KEY_DATABASE))
+		);
+		$reader->assertNoUnknownKeys();
+
+		return $settings;
+	}
+
+	/**
+	 * @return DatabaseConfig what libasynql needs to connect
+	 *
+	 * @throws InvalidConfigException
+	 */
+	private static function readDatabase(ConfigReader $reader) : array {
+		$sqlite = $reader->readSection(self::DATABASE_SQLITE);
+		$mysql = $reader->readSection(self::DATABASE_MYSQL);
+		$type = $reader->readString(self::KEY_DATABASE_TYPE, self::DATABASE_SQLITE);
+		if ($type !== self::DATABASE_SQLITE && $type !== self::DATABASE_MYSQL) {
+			throw new InvalidConfigException(
+				self::KEY_DATABASE . "." . self::KEY_DATABASE_TYPE,
+				"must be " . self::DATABASE_SQLITE . " or " . self::DATABASE_MYSQL . ", got $type"
+			);
+		}
+
+		return [
+			self::KEY_DATABASE_TYPE => $type,
+			self::DATABASE_SQLITE => ["file" => $sqlite->readString("file", "database/Minerware.db")],
+			self::DATABASE_MYSQL => [
+				"host" => $mysql->readString("host", "127.0.0.1"),
+				"port" => $mysql->readInt("port", 3306, min: 1, max: 65535),
+				"username" => $mysql->readString("username", "root"),
+				"password" => $mysql->readString("password", "", allowEmpty: true),
+				"schema" => $mysql->readString("schema", "minerware")
+			],
+			"worker-limit" => $reader->readInt("worker-limit", 1, min: 1)
+		];
 	}
 
 	public function getDefaultLanguage() : string {
-		return $this->string("default-language", "en_US");
+		return $this->defaultLanguage;
 	}
 
-	public function getJoinCooldown() : float {
-		return max($this->number("join-cooldown", 2), 0.0);
+	public function getServerIp() : string {
+		return $this->serverIp;
 	}
 
-	public function getMaxRuntimeArenas() : int {
-		return max((int) $this->number("max-runtime-arenas", 15), 1);
+	public function getMaxArenas() : int {
+		return $this->maxArenas;
 	}
 
-	public function getArenaStartingTime() : int {
-		return max((int) $this->number("arena-starting-time", 120), 5);
+	public function getMinPlayers() : int {
+		return $this->minPlayers;
 	}
 
-	public function getMinimumStartingPlayers() : int {
-		return max((int) $this->number("minimum-starting-players", 2), 2);
+	public function getStartingTimeSeconds() : int {
+		return $this->startingTimeSeconds;
 	}
 
-	private function string(string $key, string $default) : string {
-		$value = Minerware::getInstance()->getConfig()->get($key, $default);
-		return is_string($value) ? $value : $default;
+	public function getJoinCooldownSeconds() : float {
+		return $this->joinCooldownSeconds;
 	}
 
-	private function number(string $key, int|float $default) : int|float {
-		$value = Minerware::getInstance()->getConfig()->get($key, $default);
-		return is_int($value) || is_float($value) ? $value : $default;
+	public function getChatMode() : ChatMode {
+		return $this->chatMode;
+	}
+
+	public function getBlockWriting() : BlockWriting {
+		return $this->blockWriting;
+	}
+
+	/**
+	 * @return DatabaseConfig what libasynql needs to connect
+	 */
+	public function getDatabase() : array {
+		return $this->database;
 	}
 }

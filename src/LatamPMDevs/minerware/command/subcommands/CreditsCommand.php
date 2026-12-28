@@ -22,39 +22,26 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseCommand;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseSubCommand;
-use LatamPMDevs\minerware\Minerware;
+use LatamPMDevs\minerware\command\MinerwareSubCommand;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\Placeholders;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use LatamPMDevs\minerware\Permissions;
 use pocketmine\command\CommandSender;
-use pocketmine\player\Player;
 use function implode;
 
-final class CreditsCommand extends BaseSubCommand {
+final class CreditsCommand extends MinerwareSubCommand {
 
-	public function __construct(private Minerware $plugin) {
-		parent::__construct("credits", "Show plugin credits");
-		$this->setPermission("minerware.command.credits");
+	public function __construct(Messenger $messenger) {
+		parent::__construct($messenger, "credits", TranslationKeys::COMMAND_CREDITS_DESCRIPTION, Permissions::COMMAND_CREDITS);
 	}
 
 	/**
-	 * @deprecated
-	 */
-	protected function prepare() : void { }
-
-	/**
-	 * @param Player $sender
 	 * @param array<string, mixed> $args
 	 */
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		$sender->sendMessage($this->plugin->getTranslator()->translate(
-			$sender, "command.credits", [
-				"{%prefix}" => $this->plugin->getPrefix(),
-				"{%authors}" => implode(", ", $this->plugin->getDescription()->getAuthors())
-			]
-		));
-	}
-
-	public function getParent() : BaseCommand {
-		return $this->parent;
+		$this->messenger->send($sender, TranslationKeys::COMMAND_CREDITS, [
+			Placeholders::AUTHORS => implode(", ", $this->getOwningPlugin()->getDescription()->getAuthors())
+		]);
 	}
 }

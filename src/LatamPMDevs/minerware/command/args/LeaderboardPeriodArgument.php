@@ -1,0 +1,47 @@
+<?php
+
+/*
+ *  ███╗   ███╗██╗███╗   ██╗███████╗██████╗ ██╗    ██╗ █████╗ ██████╗ ███████╗
+ *  ████╗ ████║██║████╗  ██║██╔════╝██╔══██╗██║    ██║██╔══██╗██╔══██╗██╔════╝
+ *  ██╔████╔██║██║██╔██╗ ██║█████╗  ██████╔╝██║ █╗ ██║███████║██████╔╝█████╗
+ *  ██║╚██╔╝██║██║██║╚██╗██║██╔══╝  ██╔══██╗██║███╗██║██╔══██║██╔══██╗██╔══╝
+ *  ██║ ╚═╝ ██║██║██║ ╚████║███████╗██║  ██║╚███╔███╔╝██║  ██║██║  ██║███████╗
+ *  ╚═╝     ╚═╝╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝
+ *
+ * A game written in PHP for PocketMine-MP software.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * @author LatamPMDevs
+ */
+
+declare(strict_types=1);
+
+namespace LatamPMDevs\minerware\command\args;
+
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\CortexPE\Commando\args\StringEnumArgument;
+use LatamPMDevs\minerware\statistics\LeaderboardPeriod;
+use pocketmine\command\CommandSender;
+use function array_column;
+use function strtolower;
+
+final class LeaderboardPeriodArgument extends StringEnumArgument {
+
+	/**
+	 * @return list<string>
+	 */
+	public function getEnumValues() : array {
+		return array_column(LeaderboardPeriod::cases(), "value");
+	}
+
+	public function parse(string $argument, CommandSender $sender) : LeaderboardPeriod {
+		return LeaderboardPeriod::from(strtolower($argument));
+	}
+
+	public function getTypeName() : string {
+		return "period";
+	}
+}

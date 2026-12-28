@@ -23,58 +23,123 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\arena\phase;
 
 use Closure;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Tag;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\phase\BasePhase;
 use LatamPMDevs\minerware\arena\Arena;
-use LatamPMDevs\minerware\arena\microgame\Level;
-use LatamPMDevs\minerware\Settings;
+use LatamPMDevs\minerware\arena\handler\VoidRescueEventHandler;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\Placeholders;
+use LatamPMDevs\minerware\language\TranslationKeys;
 use pocketmine\player\Player;
+use function array_intersect_key;
+use function array_pop;
+use function array_slice;
+use function count;
+use function min;
 
 /**
- * Between two microgames, or in the middle of one: the scoreboard shows the scores.
+ * From the introduction to the last microgame: the scoreboard shows the scores.
  */
-abstract class PlayingPhase extends ArenaPhase {
+abstract class PlayingPhase extends BasePhase implements MinerwarePhase {
+
+	protected const TITLE_FADE_TICKS = 10;
+	protected const TITLE_STAY_TICKS = 10;
 
 	private const TOP_PLAYERS = 5;
 
-	/**
-	 * What the scoreboard says the current microgame is.
-	 */
-	abstract protected function getMicrogameLine(Arena $arena) : string;
+	protected readonly Messenger $messenger;
 
-	public function createScoreboard(Arena $arena) : ?Closure {
-		$translator = $arena->getPlugin()->getTranslator();
-		$pointHolder = $arena->getPointHolder();
-		$scores = $pointHolder->getOrderedByHigherScore();
-		$players = $arena->getPlayers();
-		$serverIp = Settings::getInstance()->getServerIp();
-		$queue = $arena->getQueue();
-		$isBoss = $arena->getCurrentMicrogame()?->getLevel() === Level::BOSS;
-		$microgameLine = $this->getMicrogameLine($arena);
-		return function (Player $player) use ($translator, $pointHolder, $scores, $players, $serverIp, $queue, $isBoss, $microgameLine) : array {
-			$isOnTop = false;
-			$i = 0;
-			$lines = ["§5" . $translator->translate($player, "text.scores") . ":"];
-			foreach ($scores as $playerId => $point) {
-				$i++;
-				$user = $players[$playerId]->getName();
-				if ($user === $player->getName()) {
-					$lines[] = "§f" . "§a" . $point . " §8" . $user;
-					$isOnTop = true;
-				} elseif ($i === self::TOP_PLAYERS && !$isOnTop) {
-					$lines[] = "§f" . "§a" . $pointHolder->getPlayerPoints($player) . " §8" . $player->getName();
-				} else {
-					$lines[] = "§f" . "§e" . $point . " §8" . $user;
-				}
-				if ($i === self::TOP_PLAYERS) {
-					break;
-				}
-			}
-			$lines[] = "§1";
-			$lines[] = "§5" . $translator->translate($player, "text.microgame") . ":";
-			$lines[] = $microgameLine;
-			$lines[] = "§5(§f" . ($isBoss ? "Bossgame" : $queue->getPosition() . "§5/§f" . $queue->getNormalCount()) . "§5)";
-			$lines[] = "§2";
-			$lines[] = "§6" . $serverIp;
-			return $lines;
-		};
+	protected readonly Translator $translator;
+
+	private readonly ArenaEventHandler $eventHandler;
+
+	public function __construct(protected readonly Arena $arena) {
+		$this->messenger = $arena->getMessenger();
+		$this->translator = $this->messenger->getTranslator();
+		$this->eventHandler = new VoidRescueEventHandler($arena);
+	}
+
+	public function getEventHandler() : ArenaEventHandler {
+		return $this->eventHandler;
+	}
+
+	/**
+	 * What the scoreboard says is being played.
+	 */
+	protected function getMicrogameLine(Player $player) : string {
+		return $this->translator->translate($player, $this->getNameKey());
+	}
+
+	/**
+	 * What the scoreboard says about how much is left.
+	 */
+	protected function getProgressLine(Player $player) : string {
+		$queue = $this->arena->getQueue();
+
+		return $this->translator->translate($player, TranslationKeys::SCOREBOARD_PROGRESS, [
+			Placeholders::COUNT => min($queue->getStartedCount(), $queue->getNormalCount()),
+			Placeholders::MAX => $queue->getNormalCount()
+		]);
+	}
+
+	public function onPlayerLeave(Player $player) : void {
+		$this->arena->broadcastPlayerCount(TranslationKeys::GAME_PLAYER_LEAVE, $player);
+	}
+
+	public function tick(int $elapsedTicks) : ?MinerwarePhase {
+		if (count($this->arena->getPlayers()->getActivePlayers()) === 1) {
+			return new EndingPhase($this->arena, $this->areMicrogamesOver()); // nobody to play against
+		}
+
+		return null;
+	}
+
+	/**
+	 * Whether every microgame has been played.
+	 */
+	protected function areMicrogamesOver() : bool {
+		return false;
+	}
+
+	public function createScoreboard() : Closure {
+		$scores = $this->arena->getScores()->getOrderedScores();
+
+		return fn (Player $player) : array => [
+			$this->translator->translate($player, TranslationKeys::SCOREBOARD_SCORES),
+			...$this->createScoreLines($player, $scores),
+			Tag::DIM->value,
+			$this->translator->translate($player, TranslationKeys::SCOREBOARD_MICROGAME),
+			$this->getMicrogameLine($player),
+			$this->getProgressLine($player)
+		];
+	}
+
+	/**
+	 * The best players. Whoever is not one of them sees themself in the last line.
+	 *
+	 * @param array<int, int> $scores player entity ID => points, the best first
+	 * @return list<string>
+	 */
+	private function createScoreLines(Player $viewer, array $scores) : array {
+		$players = $this->arena->getPlayers()->getActivePlayers();
+		$scores = array_intersect_key($scores, $players);
+		$shown = array_slice($scores, 0, self::TOP_PLAYERS, true);
+		$viewerId = $viewer->getId();
+		$lines = [];
+
+		if (isset($scores[$viewerId]) && !isset($shown[$viewerId])) {
+			array_pop($shown);
+			$shown[$viewerId] = $scores[$viewerId];
+		}
+		foreach ($shown as $playerId => $points) {
+			$lines[] = $this->translator->translate($viewer, $playerId === $viewerId ? TranslationKeys::SCOREBOARD_OWN_SCORE : TranslationKeys::SCOREBOARD_SCORE, [
+				Placeholders::POINTS => $points,
+				Placeholders::PLAYER => $players[$playerId]->getName()
+			]);
+		}
+
+		return $lines;
 	}
 }

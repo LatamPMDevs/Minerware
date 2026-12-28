@@ -22,167 +22,124 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena;
 
-use InvalidArgumentException;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\jackmd\scorefactory\ScoreFactory;
-use LatamPMDevs\minerware\arena\microgame\Microgame;
-use LatamPMDevs\minerware\arena\phase\ArenaPhase;
-use LatamPMDevs\minerware\arena\phase\EndingPhase;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\BaseArena;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\gameplay\PlayerScores;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\gameplay\spawn\ShuffledSpawnSelector;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\gameplay\spawn\SpawnSelector;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\lobby\ServerLobby;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\option\JoinProperties;
+use LatamPMDevs\minerware\arena\handler\CommonEventHandler;
 use LatamPMDevs\minerware\arena\phase\InbetweenPhase;
-use LatamPMDevs\minerware\arena\phase\StartingPhase;
+use LatamPMDevs\minerware\arena\phase\IngamePhase;
+use LatamPMDevs\minerware\arena\phase\MinerwarePhase;
 use LatamPMDevs\minerware\arena\phase\WaitingPhase;
-use LatamPMDevs\minerware\event\arena\ArenaChangePhaseEvent;
-use LatamPMDevs\minerware\event\arena\ArenaCreationEvent;
-use LatamPMDevs\minerware\event\arena\ArenaEndEvent;
-use LatamPMDevs\minerware\event\arena\PlayerJoinArenaEvent;
-use LatamPMDevs\minerware\event\arena\PlayerQuitArenaEvent;
+use LatamPMDevs\minerware\arena\stage\ArenaWalls;
+use LatamPMDevs\minerware\arena\stage\BuildTracker;
+use LatamPMDevs\minerware\arena\stage\Cages;
+use LatamPMDevs\minerware\event\PlayerPreJoinArenaEvent;
 use LatamPMDevs\minerware\item\SpecialItems;
-use LatamPMDevs\minerware\map\Map;
-use LatamPMDevs\minerware\map\MapWorldGenerator;
-use LatamPMDevs\minerware\map\world\MapTemplates;
-use LatamPMDevs\minerware\Minerware;
-use LatamPMDevs\minerware\Settings;
-use LatamPMDevs\minerware\utils\PointHolder;
-use LatamPMDevs\minerware\utils\Utils;
-use LogicException;
-
-use pocketmine\block\utils\DyeColor;
-use pocketmine\block\VanillaBlocks;
-use pocketmine\event\entity\EntityDamageEvent;
-use pocketmine\event\HandlerListManager;
-use pocketmine\event\Listener;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\Placeholders;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use LatamPMDevs\minerware\map\MinerwareMap;
+use LatamPMDevs\minerware\microgame\Microgame;
+use LatamPMDevs\minerware\microgame\MicrogameQueue;
+use LatamPMDevs\minerware\Permissions;
+use pocketmine\command\CommandSender;
 use pocketmine\player\GameMode;
 use pocketmine\player\Player;
-use pocketmine\utils\AssumptionFailedError;
+use pocketmine\Server;
 use pocketmine\world\Position;
 use pocketmine\world\World;
-use function array_rand;
+use Ramsey\Uuid\UuidInterface;
 use function count;
-use function explode;
-use function implode;
-use function reset;
-use function str_repeat;
-use function time;
 
-final class Arena {
+/**
+ * One match: who is inside, its world and its score. Its phases, in {@see MinerwarePhase}, say what happens and when.
+ *
+ * @extends BaseArena<MinerwarePhase>
+ * @phpstan-import-type Replacements from Messenger
+ */
+final class Arena extends BaseArena {
 
 	public const MAX_PLAYERS = 12;
+	public const MIN_PLAYERS = 2;
 
-	private const BUILD_TIMEOUT = 30.0; //seconds without build activity
-
-	public const NORMAL_MICROGAMES = 15;
-
-	private const LEAVE_ITEM_SLOT = 8; //hotbar
+	public const LEAVE_ITEM_SLOT = 8; //hotbar
 	private const ADMIN_ITEM_SLOT = 4; //hotbar
 
-	public const FIRST_PLACE = 1;
-	public const SECOND_PLACE = 2;
-	public const THIRD_PLACE = 3;
+	private const FORCED_START_SECONDS = 5;
 
-	private Minerware $plugin;
+	private readonly ArenaEventHandler $eventHandler;
 
-	private ArenaPhase $phase;
+	private readonly ArenaRules $rules;
 
-	private World $world;
+	private readonly MicrogameQueue $queue;
 
-	private int $minPlayers;
+	private readonly PlayerScores $scores;
 
-	/** @var Player[] */
-	private array $players = [];
+	private readonly ScoreboardRenderer $scoreboard;
 
-	private PointHolder $pointHolder;
+	private readonly SpawnSelector $spawnSelector;
 
-	private MicrogameQueue $queue;
+	private readonly BuildTracker $buildTracker;
 
-	private StageGate $gate;
+	private readonly ArenaWalls $walls;
 
-	private ScoreboardRenderer $scoreboard;
+	private readonly Cages $cages;
 
-	private ?Microgame $currentMicrogame = null;
-
-	private Countdown $countdown;
-
-	private Cage $winnersCage;
-
-	private Cage $losersCage;
-
-	private ArenaWalls $walls;
-
-	private bool $closed = false;
-
-	private Podium $podium;
-
-	private ?int $startTime = null;
-
-	private ArenaRules $rules;
-
-	public function __construct(private string $id, private Map $map) {
-		$this->plugin = Minerware::getInstance();
-		# Built first: it can throw, and nothing has been allocated yet.
-		$this->queue = MicrogameQueue::create($this);
-		$this->gate = new StageGate($this->id);
-		$this->countdown = new Countdown();
-		$this->podium = new Podium();
-		$this->scoreboard = new ScoreboardRenderer();
-		$this->world = MapWorldGenerator::generate($this->map, $this->id);
-		$this->minPlayers = Settings::getInstance()->getMinimumStartingPlayers();
-		$this->rules = new ArenaRules();
-		$this->phase = WaitingPhase::getInstance();
-		$this->pointHolder = new PointHolder();
-		$this->walls = new ArenaWalls($this->map, $this->world, $this->gate);
-		$this->world->setTime(World::TIME_NOON);
-		$this->world->stopTime();
-		$this->winnersCage = new Cage(
-			Position::fromObject($this->map->getWinnersCage(), $this->world),
-			VanillaBlocks::STAINED_GLASS()->setColor(DyeColor::LIME)
-		);
-		$this->losersCage = new Cage(
-			Position::fromObject($this->map->getLosersCage(), $this->world),
-			VanillaBlocks::STAINED_GLASS()->setColor(DyeColor::RED)
-		);
-		$this->winnersCage->setBuildCallbacks($this->gate->started(...), $this->gate->settled(...));
-		$this->losersCage->setBuildCallbacks($this->gate->started(...), $this->gate->settled(...));
-
-		(new ArenaCreationEvent($this))->call();
+	public function __construct(
+		private readonly ArenaServices $services,
+		UuidInterface $uniqueId,
+		ServerLobby $serverLobby,
+		private readonly MinerwareMap $map,
+		private readonly World $world
+	) {
+		parent::__construct($uniqueId, $serverLobby);
+		$this->eventHandler = new CommonEventHandler($this);
+		$this->queue = MicrogameQueue::create($services->microgames);
+		$this->rules = new ArenaRules($services->settings, $this->queue->getNormalCount());
+		$this->scores = new PlayerScores();
+		$this->scoreboard = new ScoreboardRenderer($services->messenger, $services->settings->getServerIp());
+		$this->spawnSelector = new ShuffledSpawnSelector($world, $map->getSpawns());
+		$this->buildTracker = new BuildTracker($services->blockWriter);
+		$this->walls = new ArenaWalls($map, $world);
+		$this->cages = new Cages($this, $map);
 	}
 
-	/**
-	 * One second of the arena: the phase of its status, then the scoreboard.
-	 */
-	public function tick() : void {
-		if ($this->closed) {
-			return;
-		}
-		$this->gate->settleStuck(self::BUILD_TIMEOUT);
-		$this->phase->tick($this);
-		if (!$this->closed) {
+	protected function createInitialPhase() : MinerwarePhase {
+		return new WaitingPhase($this);
+	}
+
+	protected function tick(int $elapsedTicks) : void {
+		if ($elapsedTicks % Server::TARGET_TICKS_PER_SECOND === 0) {
 			$this->scoreboard->update($this);
 		}
 	}
 
-	/**
-	 * A few ticks of the running microgame, if there is one.
-	 */
-	public function tickMicrogame() : void {
-		$microgame = $this->currentMicrogame;
-		if ($this->closed || $microgame === null || !$microgame->isRunning() || $this->isBuildingStage()) {
-			return;
-		}
-		$microgame->tick();
+	public function getMaxPlayers() : int {
+		return self::MAX_PLAYERS;
 	}
 
-	public function getId() : string {
-		return $this->id;
+	public function getJoinProperties() : JoinProperties {
+		return parent::getJoinProperties()->setOption($this->map);
+	}
+
+	public function getEventHandler() : ArenaEventHandler {
+		return $this->eventHandler;
+	}
+
+	public function getMessenger() : Messenger {
+		return $this->services->messenger;
 	}
 
 	public function getWorld() : World {
 		return $this->world;
 	}
 
-	/**
-	 * The first part of the id, what people see and say.
-	 */
-	public function getShortId() : string {
-		return explode("-", $this->id)[0];
+	public function getMap() : MinerwareMap {
+		return $this->map;
 	}
 
 	public function getRules() : ArenaRules {
@@ -190,398 +147,149 @@ final class Arena {
 	}
 
 	/**
-	 * Tells everyone in the arena what an admin wrote.
+	 * @internal
 	 */
-	public function sendAnnouncement(string $text) : void {
-		$this->broadcast("admin.announcement", ["{%message}" => $text]);
-	}
-
-	public function getMap() : Map {
-		return $this->map;
-	}
-
-	public function getMinPlayers() : int {
-		return $this->minPlayers;
-	}
-
-	public function setMinPlayers(int $minPlayers) : void {
-		if ($minPlayers < 2) {
-			throw new InvalidArgumentException("Minimum player must be at least 2, $minPlayers given.");
-		}
-		$this->minPlayers = $minPlayers;
-	}
-
-	public function getPlugin() : Minerware {
-		return $this->plugin;
-	}
-
-	public function getPhase() : ArenaPhase {
-		return $this->phase;
-	}
-
-	public function setPhase(ArenaPhase $phase) : void {
-		if ($this->phase === $phase) {
-			return;
-		}
-		$duration = $phase instanceof StartingPhase ? $this->rules->getStartingTime() : $phase->getDuration();
-		$ev = new ArenaChangePhaseEvent($this->phase, $phase, $duration, $this);
-		$ev->call();
-		$this->phase = $ev->getNewPhase();
-		$this->countdown->reset($ev->getCountdown());
-	}
-
-	public function getCountdown() : Countdown {
-		return $this->countdown;
-	}
-
-	/**
-	 * Starts the countdown to the first game now, if the arena is waiting and has enough players.
-	 */
-	public function forceStart() : bool {
-		if (!$this->phase instanceof StartingPhase || count($this->players) < $this->minPlayers) {
-			return false;
-		}
-		$this->countdown->set(5);
-		return true;
-	}
-
-	public function canJoin() : bool {
-		return $this->phase->isLobby() && count($this->players) < self::MAX_PLAYERS;
-	}
-
-	public function join(Player $player) : bool {
-		if (!$this->canJoin() || $this->inGame($player)) {
-			return false;
-		}
-		$ev = new PlayerJoinArenaEvent($player, $this);
-		$ev->call();
-		if ($ev->isCancelled()) {
-			return false;
-		}
-		$this->players[$player->getId()] = $player;
-		ArenaManager::getInstance()->bindPlayer($player, $this);
-		foreach ($this->players as $pl) {
-			$pl->sendMessage($this->plugin->getTranslator()->translate(
-				$pl, "game.player.join", [
-					"{%player}" => $player->getName(),
-					"{%count}" => count($this->players) . "/" . self::MAX_PLAYERS
-				]
-			));
-		}
-		$player->teleport($this->getRandomSpawn());
-		Utils::initPlayer($player);
-		$player->setGamemode(GameMode::ADVENTURE);
-		$language = $this->plugin->getTranslator()->getLanguageOf($player);
-		$player->getInventory()->setItem(self::LEAVE_ITEM_SLOT, SpecialItems::LEAVE_GAME_BED($language));
-		if ($player->hasPermission("minerware.command.arena")) {
-			$player->getInventory()->setItem(self::ADMIN_ITEM_SLOT, SpecialItems::ADMIN_PANEL($language));
-		}
-		$this->walls->raise();
-		return true;
-	}
-
-	/**
-	 * Lets the player go without moving or telling anyone: they already are in another arena.
-	 */
-	public function release(Player $player) : void {
-		unset($this->players[$player->getId()]);
-		ArenaManager::getInstance()->unbindPlayer($player, $this);
-		$this->winnersCage->removePlayer($player);
-		$this->losersCage->removePlayer($player);
-		$this->pointHolder->removePlayer($player);
-		(new PlayerQuitArenaEvent($player, $this))->call();
-	}
-
-	public function quit(Player $player) : void {
-		$this->release($player);
-		if ($player->isConnected()) {
-			ScoreFactory::removeObjective($player, true);
-		}
-		foreach ($this->players as $pl) {
-			$pl->sendMessage($this->plugin->getTranslator()->translate(
-				$pl, "game.player.quit", [
-					"{%player}" => $player->getName(),
-					"{%count}" => count($this->players) . "/" . self::MAX_PLAYERS
-				]
-			));
-		}
-		if (count($this->players) === 0 && !$this->phase instanceof EndingPhase) {
-			# Nobody is left: let the ENDING countdown tear the arena down.
-			if ($this->currentMicrogame instanceof Listener) {
-				HandlerListManager::global()->unregisterAll($this->currentMicrogame);
-			}
-			$this->setPhase(EndingPhase::getInstance());
-		} elseif (count($this->players) === 1 && !$this->closed && !$this->phase->isLobby() && !$this->phase instanceof EndingPhase) {
-			# One player cannot play against nobody: finish the game now.
-			if ($this->currentMicrogame?->isRunning()) {
-				$this->endCurrentMicrogame();
-			}
-			$this->broadcast("game.arena.endedEarly");
-			$this->end(false);
-		}
-	}
-
-	/**
-	 * Sends every player a translated message, each in their own language.
-	 *
-	 * @param array<string, string|int> $replacements
-	 */
-	public function broadcast(string $key, array $replacements = []) : void {
-		$translator = $this->plugin->getTranslator();
-		foreach ($this->players as $player) {
-			$player->sendMessage($translator->translate($player, $key, $replacements));
-		}
-	}
-
-	public function sendMessage(string $message) : void {
-		foreach ($this->players as $player) {
-			$player->sendMessage($message);
-		}
-	}
-
-	public function inGame(Player $player) : bool {
-		return isset($this->players[$player->getId()]);
-	}
-
-	/**
-	 * @return Player[]
-	 */
-	public function getPlayers() : array {
-		return $this->players;
-	}
-
-	public function getPointHolder() : PointHolder {
-		return $this->pointHolder;
-	}
-
-	public function setCurrentMicrogame(?Microgame $microgame) : void {
-		$this->currentMicrogame = $microgame;
-	}
-
-	public function getCurrentMicrogame() : ?Microgame {
-		return $this->currentMicrogame;
-	}
-
-	public function getCurrentMicrogameNonNull() : Microgame {
-		if ($this->currentMicrogame === null) {
-			throw new AssumptionFailedError("Microgame is null");
-		}
-		return $this->currentMicrogame;
-	}
-
 	public function getQueue() : MicrogameQueue {
 		return $this->queue;
 	}
 
-	public function getNextMicrogameNonNull() : Microgame {
-		return $this->queue->peek() ?? throw new AssumptionFailedError("Next Microgame is null");
-	}
-
-	public function getStartTime() : ?int {
-		return $this->startTime;
-	}
-
-	public function startNextMicrogame() : ?Microgame {
-		if ($this->isBuildingStage()) {
-			return null;
-		}
-		$microgame = $this->queue->peek();
-		if ($microgame !== null) {
-			$this->setCurrentMicrogame($microgame);
-			$microgame->start();
-			$this->queue->advance();
-		}
-		return $microgame;
-	}
-
-	public function isClosed() : bool {
-		return $this->closed;
+	public function getScores() : PlayerScores {
+		return $this->scores;
 	}
 
 	/**
-	 * Takes a player out of the arena and sends them to the default world.
+	 * @internal
 	 */
-	public function kick(Player $player) : void {
-		$this->quit($player);
-		if (!$player->isConnected()) {
-			return;
-		}
-		Utils::initPlayer($player);
-		$player->setGamemode($this->plugin->getServer()->getGamemode());
-		$spawn = $this->plugin->getServer()->getWorldManager()->getDefaultWorld()?->getSafeSpawn();
-		if ($spawn !== null) {
-			$player->teleport($spawn);
-		}
-	}
-
-	/**
-	 * Sends the players away and removes the arena and its world, whatever its state.
-	 */
-	public function close() : void {
-		if ($this->closed) {
-			return;
-		}
-		$this->closed = true;
-		foreach ($this->players as $player) {
-			$this->kick($player);
-		}
-		if ($this->currentMicrogame instanceof Listener) {
-			HandlerListManager::global()->unregisterAll($this->currentMicrogame);
-		}
-		ArenaManager::getInstance()->deleteArena($this);
-		MapTemplates::getInstance()->removeInstance($this->world);
-	}
-
-	public function endCurrentMicrogame() : void {
-		$microgame = $this->getCurrentMicrogameNonNull();
-		if ($microgame->isRunning()) {
-			$microgame->announceResults();
-			$microgame->end();
-			$recompense = $microgame->getRecompensePoints();
-			$showWorthMessage = $recompense > Microgame::DEFAULT_RECOMPENSE_POINTS;
-			foreach ($this->players as $player) {
-				Utils::initPlayer($player);
-				$player->setGamemode(GameMode::ADVENTURE);
-				if ($microgame->isWinner($player)) {
-					$this->pointHolder->addPlayerPoint($player, $recompense);
-					$player->sendTitle("§1§2", $this->plugin->getTranslator()->translate($player, "microgame.success"), 1, 20, 1);
-				} elseif ($microgame->isLoser($player)) {
-					$player->sendTitle("§1§2", $this->plugin->getTranslator()->translate($player, "microgame.failed"), 1, 20, 1);
-				}
-				if ($showWorthMessage) {
-					$player->sendMessage($this->plugin->getTranslator()->translate(
-						$player, "microgame.worth", [
-							"{%points}" => $recompense
-						]
-					));
-				}
-				$player->sendMessage("\n");
-				if ($this->winnersCage->isInCage($player) || $this->losersCage->isInCage($player)) {
-					$player->teleport($this->getSafePosition($player));
-				}
-			}
-			foreach ($this->world->getEntities() as $entity) {
-				if (!$entity instanceof Player) {
-					$entity->flagForDespawn();
-				}
-			}
-			$this->setCurrentMicrogame(null);
-		}
-		$this->walls->lower();
-		$this->resetCages();
-	}
-
-	public function start() : void {
-		if (!$this->phase instanceof StartingPhase) {
-			throw new LogicException("Arena can only start during the starting status");
-		}
-		$this->setPhase(InbetweenPhase::getInstance());
-		$this->getPointHolder()->clear();
-		foreach ($this->players as $player) {
-			$this->pointHolder->addPlayer($player);
-		}
-		$this->walls->lower();
-		$this->startTime = time();
-	}
-
-	/**
-	 * @param bool $completed false when the game ends early because the players left
-	 */
-	public function end(bool $completed = true) : void {
-		$this->setPhase(EndingPhase::getInstance());
-		$this->podium->rank($this->players, $this->pointHolder);
-		foreach ($this->players as $player) {
-			$player->sendMessage("§7" . str_repeat("-", 31));
-			foreach ($this->podium->getWinners() as $place => $placed) {
-				$player->sendMessage($this->plugin->getTranslator()->translate(
-					$player, "game.arena.top" . $place, [
-						"{%players}" => implode("§a, §8", Utils::getPlayersNames($placed)),
-						"{%points}" => $this->pointHolder->getPlayerPoints(reset($placed) ?: throw new AssumptionFailedError("Empty podium place"))
-					]
-				));
-			}
-			$player->sendMessage("§7" . str_repeat("-", 31));
-			if ($this->podium->isWinner($player)) {
-				$player->sendMessage($this->plugin->getTranslator()->translate($player, "game.arena.youwin"));
-			}
-		}
-		(new ArenaEndEvent($this, $completed))->call();
-	}
-
-	public function getPodium() : Podium {
-		return $this->podium;
-	}
-
-	public function getWinnersCage() : Cage {
-		return $this->winnersCage;
-	}
-
-	public function getLosersCage() : Cage {
-		return $this->losersCage;
-	}
-
-	public function resetCages() : void {
-		$this->winnersCage->unset();
-		$this->losersCage->unset();
-		$this->winnersCage->setPosition(Position::fromObject($this->map->getWinnersCage(), $this->world));
-		$this->losersCage->setPosition(Position::fromObject($this->map->getLosersCage(), $this->world));
-	}
-
-	public function getSafePosition(Player $player) : Position {
-		$location = $player->getLocation();
-		if ($this->winnersCage->isInCage($player) ||
-			$this->losersCage->isInCage($player) ||
-			$location->y < $this->map->getPlatformMinPos()->y
-		) {
-			$pos = $this->getRandomSpawn();
-		} else {
-			$pos = $location;
-		}
-		if ($this->world->getBlock($pos)->isFullCube()) {
-			$pos->y = (int) $pos->y;
-			$maxY = $this->world->getMaxY() - 2;
-			for (; $pos->y < $maxY; $pos->y++) {
-				if ($this->world->getBlock($pos)->isTransparent()) {
-					break;
-				}
-			}
-		}
-		$safe = $this->world->getSafeSpawn($pos);
-		$safe->y = $safe->y + 2;
-		return $safe;
-	}
-
-	public function getRandomSpawn() : Position {
-		$spawns = $this->map->getSpawns();
-		return Position::fromObject($spawns[array_rand($spawns)], $this->world);
+	public function getBuildTracker() : BuildTracker {
+		return $this->buildTracker;
 	}
 
 	public function getWalls() : ArenaWalls {
 		return $this->walls;
 	}
 
-	public function getGate() : StageGate {
-		return $this->gate;
+	public function getCages() : Cages {
+		return $this->cages;
 	}
 
 	/**
-	 * Whether async block builds are still draining.
+	 * Returns the microgame being played, or null between two of them.
 	 */
-	public function isBuildingStage() : bool {
-		return $this->gate->isBuilding();
+	public function getCurrentMicrogame() : ?Microgame {
+		$phase = $this->getPhase();
+
+		return $phase instanceof IngamePhase ? $phase->getMicrogame() : null;
 	}
 
 	/**
-	 * Called by ArenaListener for the damage a player of this arena takes.
+	 * What the texts for admins say about this arena.
+	 *
+	 * @internal
+	 *
+	 * @return Replacements
 	 */
-	public function handleDamage(EntityDamageEvent $event, Player $player) : void {
-		if ($this->currentMicrogame === null) {
-			if ($event->getCause() === EntityDamageEvent::CAUSE_VOID) {
-				$player->teleport($this->getRandomSpawn());
+	public function createSummary(CommandSender $viewer) : array {
+		return [
+			Placeholders::ID => $this->getShortId(),
+			Placeholders::MAP => $this->map->getName(),
+			Placeholders::STATUS => $this->services->messenger->getTranslator()->translate($viewer, $this->getPhase()->getNameKey()),
+			Placeholders::PLAYERS => count($this->getPlayers()->getActivePlayers()),
+			Placeholders::MAX => self::MAX_PLAYERS
+		];
+	}
+
+	/**
+	 * Sends every player a translated message, each in their own language.
+	 *
+	 * @param Replacements $replacements
+	 * @param bool $system a system message, with the prefix, instead of a line of the game feed
+	 */
+	public function broadcast(string $key, array $replacements = [], bool $system = false) : void {
+		$messenger = $this->services->messenger;
+
+		foreach ($this->getPlayers()->getActivePlayers() as $player) {
+			if ($system) {
+				$messenger->send($player, $key, $replacements);
+			} else {
+				$messenger->sendPlain($player, $key, $replacements);
 			}
-			$event->cancel();
-		} elseif ($this->currentMicrogame->isLoser($player) || $this->currentMicrogame->isWinner($player)) {
-			$event->cancel(); //Winners and losers cannot be damaged
 		}
+	}
+
+	/**
+	 * Tells everyone that a player joined or left, and how many there are now.
+	 *
+	 * @internal used by the phases
+	 */
+	public function broadcastPlayerCount(string $key, Player $player) : void {
+		$this->broadcast($key, [
+			Placeholders::PLAYER => $player->getName(),
+			Placeholders::COUNT => count($this->getPlayers()->getActivePlayers()) . "/" . self::MAX_PLAYERS
+		]);
+	}
+
+	/**
+	 * Shortens the countdown to the first microgame, if it has begun and there are still enough players.
+	 */
+	public function forceStart() : bool {
+		$phase = $this->getPhase();
+
+		return $phase instanceof WaitingPhase && $phase->forceStart(self::FORCED_START_SECONDS);
+	}
+
+	/**
+	 * Ends the current microgame, if there is one, and goes to the next.
+	 */
+	public function skipMicrogame() : void {
+		if ($this->getCurrentMicrogame() !== null) {
+			$this->broadcast(TranslationKeys::ADMIN_SKIPPED, system: true);
+			$this->setPhase(new InbetweenPhase($this));
+		}
+	}
+
+	/**
+	 * Called when the countdown is over, before the first microgame.
+	 *
+	 * @internal used by {@see WaitingPhase}
+	 */
+	public function startMatch() : void {
+		foreach ($this->getPlayers()->getActivePlayers() as $player) {
+			$this->scores->setScore($player, 0);
+		}
+
+		$this->queue->limit($this->rules->microgameCount->getValue());
+		$this->notifyMatchStart();
+	}
+
+	protected function spawnPlayer(Player $player) : bool {
+		(new PlayerPreJoinArenaEvent($this, $player))->call();
+
+		// Leaving another arena resets them, so they are teleported first.
+		if (!$player->teleport($this->selectSpawn($player))) {
+			return false;
+		}
+
+		$language = $this->services->messenger->getTranslator()->getLanguageOf($player);
+
+		$this->resetPlayer($player, GameMode::ADVENTURE);
+		$player->getInventory()->setItem(self::LEAVE_ITEM_SLOT, SpecialItems::LEAVE_GAME_BED($language));
+		if ($player->hasPermission(Permissions::COMMAND_ARENA)) {
+			$player->getInventory()->setItem(self::ADMIN_ITEM_SLOT, SpecialItems::ADMIN_PANEL($language));
+		}
+
+		return true;
+	}
+
+	/**
+	 * Without a rotation, so they keep looking where they were.
+	 */
+	public function selectSpawn(Player $player) : Position {
+		return Position::fromObject($this->spawnSelector->selectSpawn($player), $this->world);
+	}
+
+	protected function onPlayerLeave(Player $player, bool $wasSpectator) : void {
+		$this->cages->removePlayer($player);
+		$this->scores->removePlayer($player);
+		$this->scoreboard->remove($player);
 	}
 }

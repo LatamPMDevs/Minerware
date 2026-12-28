@@ -22,32 +22,39 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\args;
 
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\args\StringEnumArgument;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\IvanCraft623\languages\Language;
-use LatamPMDevs\minerware\Minerware;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\CortexPE\Commando\args\StringEnumArgument;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Language;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Translator;
 use pocketmine\command\CommandSender;
+use pocketmine\utils\AssumptionFailedError;
+use function array_map;
+use function array_values;
+use function strcasecmp;
 
 final class LanguageArgument extends StringEnumArgument {
 
-	protected const VALUES = [
-		"en_US" => "en_US",
-		"es_MX" => "es_MX",
-		"vi_VN" => "vi_VN"
-	];
-
-	public function __construct(private Minerware $plugin) {
-		parent::__construct("language", true);
+	public function __construct(string $name, private readonly Translator $translator, bool $optional = false) {
+		parent::__construct($name, $optional);
 	}
 
-	public function parse(string $argument, CommandSender $sender) : string {
-		return $this->getValue($argument)?->getLocale() ?? "";
+	/**
+	 * @return list<string>
+	 */
+	public function getEnumValues() : array {
+		return array_map(static fn (Language $language) : string => $language->getLocale(), array_values($this->translator->getLanguages()));
 	}
 
-	public function getValue(string $string) : ?Language {
-		return $this->plugin->getTranslator()->getLanguage($string);
+	public function parse(string $argument, CommandSender $sender) : Language {
+		foreach ($this->translator->getLanguages() as $language) {
+			if (strcasecmp($language->getLocale(), $argument) === 0) {
+				return $language;
+			}
+		}
+
+		throw new AssumptionFailedError("canParse() lets only locales in");
 	}
 
 	public function getTypeName() : string {
-		return "string";
+		return "language";
 	}
 }

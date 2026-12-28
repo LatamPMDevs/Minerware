@@ -22,43 +22,34 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseCommand;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseSubCommand;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Language;
 use LatamPMDevs\minerware\command\args\LanguageArgument;
-use LatamPMDevs\minerware\Minerware;
+use LatamPMDevs\minerware\command\MinerwareSubCommand;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\Placeholders;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use LatamPMDevs\minerware\Permissions;
 use pocketmine\command\CommandSender;
-use function is_string;
 
-final class DefaultLanguageCommand extends BaseSubCommand {
+final class DefaultLanguageCommand extends MinerwareSubCommand {
 
-	public function __construct(private Minerware $plugin) {
-		parent::__construct("defaultlanguage", "Change the language of the console and of players who have none.");
-		$this->setPermission("minerware.command.defaultlanguage");
+	private const ARGUMENT_LANGUAGE = "language";
+
+	public function __construct(Messenger $messenger) {
+		parent::__construct($messenger, "defaultlanguage", TranslationKeys::COMMAND_DEFAULT_LANGUAGE_DESCRIPTION, Permissions::COMMAND_DEFAULTLANGUAGE);
 	}
 
 	protected function prepare() : void {
-		$this->registerArgument(0, new LanguageArgument($this->plugin));
+		$this->registerArgument(0, new LanguageArgument(self::ARGUMENT_LANGUAGE, $this->translator));
 	}
 
 	/**
-	 * @param array<string, mixed> $args
+	 * @param array{language: Language} $args
 	 */
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		$translator = $this->plugin->getTranslator();
-		$language = is_string($args["language"] ?? null) ? $translator->getLanguage($args["language"]) : null;
-		if ($language === null) {
-			$sender->sendMessage($translator->translate($sender, "command.language.notFound"));
-			return;
-		}
-		$translator->setDefaultLanguage($language);
-		$sender->sendMessage($translator->translate(
-			$sender, "command.language.changed", [
-				"{%language}" => $language->getName()
-			]
-		));
-	}
+		$language = $args[self::ARGUMENT_LANGUAGE];
 
-	public function getParent() : BaseCommand {
-		return $this->parent;
+		$this->translator->setDefaultLanguage($language);
+		$this->messenger->send($sender, TranslationKeys::COMMAND_LANGUAGE_CHANGED, [Placeholders::LANGUAGE => $language->getName()]);
 	}
 }

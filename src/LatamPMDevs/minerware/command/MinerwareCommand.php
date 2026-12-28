@@ -22,43 +22,86 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command;
 
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseCommand;
-use LatamPMDevs\minerware\command\subcommands\ArenaCommand;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\CortexPE\Commando\BaseCommand;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\editor\MapEditorManager;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\entity\EntityRemovalRequests;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\map\MapManager;
+use LatamPMDevs\minerware\admin\ArenaAdminForm;
+use LatamPMDevs\minerware\arena\ArenaManager;
+use LatamPMDevs\minerware\command\subcommands\AdminCommand;
+use LatamPMDevs\minerware\command\subcommands\ArenasCommand;
+use LatamPMDevs\minerware\command\subcommands\BoardCommand;
+use LatamPMDevs\minerware\command\subcommands\CreateMapCommand;
 use LatamPMDevs\minerware\command\subcommands\CreditsCommand;
 use LatamPMDevs\minerware\command\subcommands\DefaultLanguageCommand;
 use LatamPMDevs\minerware\command\subcommands\HelpCommand;
 use LatamPMDevs\minerware\command\subcommands\JoinCommand;
+use LatamPMDevs\minerware\command\subcommands\JoinNpcCommand;
 use LatamPMDevs\minerware\command\subcommands\LanguageCommand;
-use LatamPMDevs\minerware\command\subcommands\MapCommand;
-use LatamPMDevs\minerware\command\subcommands\NpcCommand;
+use LatamPMDevs\minerware\command\subcommands\LeaveCommand;
+use LatamPMDevs\minerware\command\subcommands\RemoveNpcCommand;
+use LatamPMDevs\minerware\command\subcommands\StartCommand;
 use LatamPMDevs\minerware\command\subcommands\StatisticsCommand;
-use LatamPMDevs\minerware\Minerware;
+use LatamPMDevs\minerware\command\subcommands\TopNpcCommand;
+use LatamPMDevs\minerware\join\JoinManager;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use LatamPMDevs\minerware\map\MinerwareMap;
+use LatamPMDevs\minerware\Permissions;
+use LatamPMDevs\minerware\storage\PlayerStorage;
 use pocketmine\command\CommandSender;
+use pocketmine\plugin\PluginBase;
 
 final class MinerwareCommand extends BaseCommand {
 
-	public function __construct(private Minerware $plugin) {
-		parent::__construct($plugin, "minerware", "Minerware main command.");
-		$this->setPermission("minerware.command");
-		$this->setPermissionMessage($plugin->getTranslator()->translate(null, "command.noPermission"));
+	/**
+	 * @param MapManager<MinerwareMap> $maps
+	 */
+	public function __construct(
+		PluginBase $plugin,
+		private readonly Messenger $messenger,
+		private readonly ArenaManager $arenas,
+		private readonly ArenaAdminForm $adminForm,
+		private readonly JoinManager $joinManager,
+		private readonly MapManager $maps,
+		private readonly MapEditorManager $mapEditors,
+		private readonly PlayerStorage $playerStorage,
+		private readonly LeaderboardManager $leaderboards,
+		private readonly EntityRemovalRequests $removalRequests
+	) {
+		parent::__construct($plugin, "minerware", $messenger->getTranslator()->translate(null, TranslationKeys::COMMAND_DESCRIPTION));
+		$this->setPermission(Permissions::COMMAND);
 	}
 
 	protected function prepare() : void {
-		$this->registerSubCommand(new ArenaCommand($this->plugin));
-		$this->registerSubCommand(new CreditsCommand($this->plugin));
-		$this->registerSubcommand(new DefaultLanguageCommand($this->plugin));
-		$this->registerSubcommand(new HelpCommand($this->plugin));
-		$this->registerSubcommand(new JoinCommand($this->plugin));
-		$this->registerSubcommand(new LanguageCommand($this->plugin));
-		$this->registerSubcommand(new MapCommand($this->plugin));
-		$this->registerSubcommand(new NpcCommand($this->plugin));
-		$this->registerSubcommand(new StatisticsCommand($this->plugin));
+		$this->registerSubCommand(new AdminCommand($this->messenger, $this->adminForm));
+		$this->registerSubCommand(new ArenasCommand($this->messenger, $this->arenas));
+		$this->registerSubCommand(new BoardCommand($this->messenger, $this->leaderboards));
+		$this->registerSubCommand(new CreateMapCommand(
+			$this->messenger,
+			$this->mapEditors,
+			$this->maps,
+			$this->joinManager->getServerLobby(),
+			$this->getOwningPlugin()->getLogger()
+		));
+		$this->registerSubCommand(new CreditsCommand($this->messenger));
+		$this->registerSubCommand(new DefaultLanguageCommand($this->messenger));
+		$this->registerSubCommand(new HelpCommand($this->messenger));
+		$this->registerSubCommand(new JoinCommand($this->messenger, $this->joinManager->getJoinService()));
+		$this->registerSubCommand(new LanguageCommand($this->messenger, $this->playerStorage));
+		$this->registerSubCommand(new LeaveCommand($this->messenger, $this->arenas));
+		$this->registerSubCommand(new JoinNpcCommand($this->messenger, $this->joinManager, $this->maps));
+		$this->registerSubCommand(new RemoveNpcCommand($this->messenger, $this->removalRequests));
+		$this->registerSubCommand(new StartCommand($this->messenger, $this->arenas));
+		$this->registerSubCommand(new StatisticsCommand($this->messenger, $this->playerStorage));
+		$this->registerSubCommand(new TopNpcCommand($this->messenger, $this->leaderboards));
 	}
 
 	/**
 	 * @param array<string, mixed> $args
 	 */
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		$sender->sendMessage($this->plugin->getTranslator()->translate($sender, "command.notFound"));
+		$this->messenger->send($sender, TranslationKeys::COMMAND_NOT_FOUND);
 	}
 }

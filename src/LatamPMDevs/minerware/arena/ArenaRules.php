@@ -22,33 +22,38 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena;
 
-use InvalidArgumentException;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\gameplay\rule\IntRule;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\gameplay\rule\RuleSet;
 use LatamPMDevs\minerware\Settings;
 
 /**
  * What an admin can change in one arena before its game starts: the config gives the defaults.
  */
-final class ArenaRules {
+final class ArenaRules extends RuleSet {
 
-	public const MIN_MICROGAMES = 1;
-	public const MIN_STARTING_TIME = 5; //seconds
-	public const MAX_STARTING_TIME = 300; //seconds
+	private const KEY_MICROGAMES = "microgames";
+	public const KEY_STARTING_TIME = "starting-time"; //also in config.yml
+	public const KEY_MIN_PLAYERS = "min-players"; //also in config.yml
 
-	private int $startingTime;
+	public const MIN_STARTING_TIME_SECONDS = 5;
+	public const MAX_STARTING_TIME_SECONDS = 300;
 
-	public function __construct() {
-		$this->startingTime = Settings::getInstance()->getArenaStartingTime();
-	}
+	/** How many normal microgames are played before the boss game. */
+	public readonly IntRule $microgameCount;
 
-	public function getStartingTime() : int {
-		return $this->startingTime;
-	}
+	public readonly IntRule $startingTimeSeconds;
 
-	public function setStartingTime(int $seconds) : self {
-		if ($seconds < self::MIN_STARTING_TIME || $seconds > self::MAX_STARTING_TIME) {
-			throw new InvalidArgumentException("Starting time must be from " . self::MIN_STARTING_TIME . " to " . self::MAX_STARTING_TIME . ", $seconds given.");
-		}
-		$this->startingTime = $seconds;
-		return $this;
+	public readonly IntRule $minPlayers;
+
+	public function __construct(Settings $settings, int $maxMicrogames) {
+		$this->microgameCount = $this->registerRule(new IntRule(self::KEY_MICROGAMES, $maxMicrogames, 1, $maxMicrogames));
+		$this->startingTimeSeconds = $this->registerRule(new IntRule(
+			self::KEY_STARTING_TIME,
+			$settings->getStartingTimeSeconds(),
+			self::MIN_STARTING_TIME_SECONDS,
+			self::MAX_STARTING_TIME_SECONDS,
+			step: 5
+		));
+		$this->minPlayers = $this->registerRule(new IntRule(self::KEY_MIN_PLAYERS, $settings->getMinPlayers(), Arena::MIN_PLAYERS, Arena::MAX_PLAYERS));
 	}
 }

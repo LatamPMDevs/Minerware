@@ -22,26 +22,141 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena\phase;
 
+use Closure;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Tag;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\phase\WaitingPhase as LudusWaitingPhase;
 use LatamPMDevs\minerware\arena\Arena;
-use pocketmine\utils\SingletonTrait;
+use LatamPMDevs\minerware\arena\handler\VoidRescueEventHandler;
+use LatamPMDevs\minerware\arena\stage\StageJournal;
+use LatamPMDevs\minerware\language\DurationFormatter;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\Placeholders;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use pocketmine\player\Player;
 use function count;
 
-final class WaitingPhase extends LobbyPhase {
-	use SingletonTrait;
+/**
+ * Until there are enough players, and the countdown to the first microgame.
+ *
+ * @extends LudusWaitingPhase<Arena>
+ */
+final class WaitingPhase extends LudusWaitingPhase implements MinerwarePhase {
 
-	public function getName() : string {
-		return "waiting";
+	private const FULL_ARENA_COUNTDOWN_SECONDS = 15;
+
+	private readonly Messenger $messenger;
+
+	private readonly Translator $translator;
+
+	private readonly ArenaEventHandler $eventHandler;
+
+	/** What is only there until the match starts. */
+	private readonly StageJournal $journal;
+
+	public function __construct(Arena $arena) {
+		parent::__construct($arena);
+		$this->messenger = $arena->getMessenger();
+		$this->translator = $this->messenger->getTranslator();
+		$this->eventHandler = new VoidRescueEventHandler($arena);
+		$this->journal = new StageJournal($arena->getWorld(), $arena->getBuildTracker());
 	}
 
-	public function tick(Arena $arena) : void {
-		$players = $arena->getPlayers();
-		if (count($players) >= $arena->getMinPlayers()) {
-			$arena->setPhase(StartingPhase::getInstance());
-			return;
+	public function getNameKey() : string {
+		return $this->isCountingDown() ? TranslationKeys::TEXT_PHASE_STARTING : TranslationKeys::TEXT_PHASE_WAITING;
+	}
+
+	public function getEventHandler() : ArenaEventHandler {
+		return $this->eventHandler;
+	}
+
+	public function getMinPlayers() : int {
+		return $this->arena->getRules()->minPlayers->getValue();
+	}
+
+	public function getCountdownSeconds() : int {
+		return $this->arena->getRules()->startingTimeSeconds->getValue();
+	}
+
+	public function getFullCountdownSeconds() : int {
+		return self::FULL_ARENA_COUNTDOWN_SECONDS;
+	}
+
+	public function start() : void {
+		$this->arena->getWalls()->raise($this->journal);
+	}
+
+	public function stop() : void {
+		$this->journal->restore();
+	}
+
+	protected function createNextPhase() : IntroPhase {
+		$this->showSeconds(0);
+		$this->arena->startMatch();
+
+		return new IntroPhase($this->arena);
+	}
+
+	public function onPlayerJoin(Player $player) : void {
+		$this->arena->broadcastPlayerCount(TranslationKeys::GAME_PLAYER_JOIN, $player);
+	}
+
+	public function onPlayerLeave(Player $player) : void {
+		$this->arena->broadcastPlayerCount(TranslationKeys::GAME_PLAYER_LEAVE, $player);
+	}
+
+	protected function onWaitingSecond() : void {
+		$this->sendTip(TranslationKeys::GAME_ARENA_NEED_MORE_PLAYERS);
+	}
+
+	protected function onPausedSecond() : void {
+		$this->sendTip(TranslationKeys::GAME_ARENA_COUNTDOWN_PAUSED);
+		$this->showSeconds($this->getCountdown()->getRemainingSeconds());
+	}
+
+	protected function onCountdownSecond(int $remainingSeconds) : void {
+		$this->showSeconds($remainingSeconds);
+	}
+
+	protected function onCountdownShorten() : void {
+		foreach ($this->arena->getPlayers()->getActivePlayers() as $player) {
+			$this->messenger->sendPlain($player, TranslationKeys::GAME_ARENA_STARTING_FULL, [
+				Placeholders::TIME => DurationFormatter::format(self::FULL_ARENA_COUNTDOWN_SECONDS, $this->translator, $player)
+			]);
 		}
-		$translator = $arena->getPlugin()->getTranslator();
-		foreach ($players as $player) {
-			$player->sendTip($translator->translate($player, "game.arena.needMorePlayers.tip"));
+	}
+
+	protected function onCountdownCancel() : void {
+		$this->arena->broadcast(TranslationKeys::GAME_ARENA_COUNT_CANCELLED);
+	}
+
+	private function sendTip(string $key) : void {
+		foreach ($this->arena->getPlayers()->getActivePlayers() as $player) {
+			$player->sendTip($this->messenger->render($player, $key));
 		}
+	}
+
+	private function showSeconds(int $seconds) : void {
+		foreach ($this->arena->getPlayers()->getActivePlayers() as $player) {
+			$player->getXpManager()->setXpAndProgress($seconds, 0);
+		}
+	}
+
+	public function createScoreboard() : Closure {
+		$translator = $this->translator;
+		$map = $this->arena->getMap()->getName();
+		$playerCount = count($this->arena->getPlayers()->getActivePlayers());
+
+		return static fn (Player $player) : array => [
+			$translator->translate($player, TranslationKeys::SCOREBOARD_MAP),
+			$translator->translate($player, TranslationKeys::SCOREBOARD_MAP_NAME, [Placeholders::MAP => $map]),
+			Tag::OK->value,
+			$translator->translate($player, TranslationKeys::SCOREBOARD_PLAYERS),
+			$translator->translate($player, TranslationKeys::SCOREBOARD_PLAYER_COUNT, [
+				Placeholders::COUNT => $playerCount,
+				Placeholders::MAX => Arena::MAX_PLAYERS
+			])
+		];
 	}
 }

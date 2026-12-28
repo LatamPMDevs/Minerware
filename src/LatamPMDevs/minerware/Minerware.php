@@ -22,147 +22,219 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware;
 
-use Closure;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\PacketHooker;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\IvanCraft623\fakeblocks\FakeBlockManager;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\IvanCraft623\languages\Translator;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\JackMD\ConfigUpdater\ConfigUpdater;
-use LatamPMDevs\minerware\arena\ArenaListener;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\CortexPE\Commando\PacketHooker;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\fakeblocks\FakeBlockManager;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\ArenaChatListener;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\ArenaListener;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\config\InvalidConfigException;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\editor\MapEditorManager;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\entity\EntityRemovalRequests;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\lobby\ServerLobby;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\map\MapManager;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\world\ArenaWorldManager;
+use LatamPMDevs\minerware\admin\AdminPanelListener;
+use LatamPMDevs\minerware\admin\ArenaAdminForm;
+use LatamPMDevs\minerware\arena\ArenaFactory;
 use LatamPMDevs\minerware\arena\ArenaManager;
+use LatamPMDevs\minerware\arena\ArenaServices;
+use LatamPMDevs\minerware\arena\ChatMode;
 use LatamPMDevs\minerware\command\MinerwareCommand;
-use LatamPMDevs\minerware\database\PlayerStorage;
-use LatamPMDevs\minerware\entity\object\JoinNpc;
-use LatamPMDevs\minerware\entity\object\LeaderboardText;
-use LatamPMDevs\minerware\entity\object\TopPlayerNpc;
-use LatamPMDevs\minerware\entity\PendingRemovals;
-use LatamPMDevs\minerware\join\Joiner;
-use LatamPMDevs\minerware\join\JoinSigns;
+use LatamPMDevs\minerware\join\JoinFactory;
+use LatamPMDevs\minerware\join\JoinManager;
+use LatamPMDevs\minerware\language\LanguageListener;
 use LatamPMDevs\minerware\language\LanguageStore;
-use LatamPMDevs\minerware\leaderboard\Leaderboard;
-use LatamPMDevs\minerware\leaderboard\LeaderboardListener;
-use LatamPMDevs\minerware\map\MapStorage;
-use LatamPMDevs\minerware\map\world\MapTemplates;
-use LatamPMDevs\minerware\map\world\MapWorldProviderEntry;
-use pocketmine\entity\EntityDataHelper;
-use pocketmine\entity\EntityFactory;
-use pocketmine\entity\Human;
-use pocketmine\nbt\tag\CompoundTag;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\MinerwareTheme;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use LatamPMDevs\minerware\language\TranslationRegistry;
+use LatamPMDevs\minerware\map\MinerwareMap;
+use LatamPMDevs\minerware\microgame\MicrogameRegistry;
+use LatamPMDevs\minerware\statistics\LeaderboardFactory;
+use LatamPMDevs\minerware\statistics\StatisticsListener;
+use LatamPMDevs\minerware\storage\DatabaseConnectException;
+use LatamPMDevs\minerware\storage\PlayerDatabase;
+use LatamPMDevs\minerware\storage\PlayerStorage;
+use LatamPMDevs\minerware\storage\SkinStorage;
+use pocketmine\player\Player;
+use pocketmine\plugin\DisablePluginException;
 use pocketmine\plugin\PluginBase;
 use pocketmine\scheduler\ClosureTask;
-use pocketmine\utils\SingletonTrait;
-use pocketmine\world\World;
+use pocketmine\Server;
+use pocketmine\utils\ConfigLoadException;
+use Symfony\Component\Filesystem\Path;
 
 final class Minerware extends PluginBase {
-	use SingletonTrait {
-		setInstance as protected;
-		reset as protected;
-	}
 
-	public const CONFIG_VERSION = 2;
+	private const MAPS_FOLDER = "maps";
+	private const WORLD_TEMPLATES_FOLDER = "templates"; //the worlds of the maps, ready to copy
 
-	private const LEADERBOARD_REFRESH_TICKS = 1200;
+	private const LEADERBOARD_REFRESH_TICKS = 60 * Server::TARGET_TICKS_PER_SECOND;
+	private const SKIN_CLEANUP_TICKS = 60 * 60 * Server::TARGET_TICKS_PER_SECOND;
 
-	private Translator $translator;
+	private const PREFIX = "minerware"; //of its worlds and entities
+	private const EVERYONE_CHAT_PREFIX = "!";
 
-	private Joiner $joiner;
+	private ArenaWorldManager $worlds;
 
-	private PendingRemovals $pendingRemovals;
+	/** @var MapManager<MinerwareMap> */
+	private MapManager $maps;
 
-	private JoinSigns $joinSigns;
+	private MapEditorManager $mapEditors;
 
-	private Leaderboard $leaderboard;
+	private PlayerDatabase $playerDatabase;
 
-	protected function onLoad() : void {
-		self::setInstance($this);
+	private LeaderboardManager $leaderboards;
 
-		if (ConfigUpdater::checkUpdate($this, $this->getConfig(), "config-version", self::CONFIG_VERSION)) {
-			$this->reloadConfig();
-		}
-
-		$playerStorage = PlayerStorage::getInstance();
-		MapStorage::getInstance()->install();
-		$languageStore = new LanguageStore($this);
-		$languageStore->saveDefaults();
-		ArenaManager::getInstance();
-		$this->translator = new Translator($this);
-		$this->joiner = new Joiner($this);
-		$this->pendingRemovals = new PendingRemovals();
-		$this->joinSigns = new JoinSigns($this, $this->joiner);
-		$this->leaderboard = new Leaderboard(static fn (Closure $onSuccess, Closure $onError) => $playerStorage->getTopWins(Leaderboard::SIZE, $onSuccess, $onError));
-		# Saved with the world, so registered before any world loads.
-		EntityFactory::getInstance()->register(
-			JoinNpc::class,
-			static fn (World $world, CompoundTag $nbt) : JoinNpc => new JoinNpc(EntityDataHelper::parseLocation($nbt, $world), Human::parseSkinNBT($nbt), $nbt),
-			[JoinNpc::SAVE_ID]
-		);
-		EntityFactory::getInstance()->register(
-			LeaderboardText::class,
-			static fn (World $world, CompoundTag $nbt) : LeaderboardText => new LeaderboardText(EntityDataHelper::parseLocation($nbt, $world), Human::parseSkinNBT($nbt), $nbt),
-			[LeaderboardText::SAVE_ID]
-		);
-		EntityFactory::getInstance()->register(
-			TopPlayerNpc::class,
-			static fn (World $world, CompoundTag $nbt) : TopPlayerNpc => new TopPlayerNpc(EntityDataHelper::parseLocation($nbt, $world), Human::parseSkinNBT($nbt), $nbt),
-			[TopPlayerNpc::SAVE_ID]
-		);
-		$languageStore->load($this->translator);
-		$this->getServer()->getCommandMap()->register("minerware", new MinerwareCommand($this));
-	}
+	private EntityRemovalRequests $removalRequests;
 
 	protected function onEnable() : void {
-		if (!PacketHooker::isRegistered()) {
-			PacketHooker::register($this);
-		}
-		if (!FakeBlockManager::isRegistered()) {
-			FakeBlockManager::register($this);
-		}
+		$settings = $this->loadConfig();
 
-		$this->getServer()->getWorldManager()->getProviderManager()->addProvider(new MapWorldProviderEntry(), "minerware");
-		MapTemplates::getInstance()->cleanupStaleInstances();
+		$this->createTexts($settings);
+		$this->createMaps();
+		$this->createStorage($settings);
+		$this->createLeaderboards();
+		$this->createJoinManager($settings);
 
-		MapStorage::getInstance()->loadAll();
-		$this->getServer()->getPluginManager()->registerEvents(new PlayerDataListener(PlayerStorage::getInstance()), $this);
-		$this->getServer()->getPluginManager()->registerEvents(new ArenaListener(), $this);
-		$this->getServer()->getPluginManager()->registerEvents(new LeaderboardListener($this), $this);
-		$this->joinSigns->enable();
-		$this->leaderboard->refresh();
-		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask($this->leaderboard->refresh(...)), self::LEADERBOARD_REFRESH_TICKS);
-		$arenaManager = ArenaManager::getInstance();
-		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask($arenaManager->tick(...)), 20); //ticks
-		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask($arenaManager->tickMicrogames(...)), 3); //ticks
+		$this->loadMaps();
+		$this->connectDatabase();
+
+		FakeBlockManager::register($this);
+		PacketHooker::register($this);
+
+		$adminForm = new ArenaAdminForm(ArenaManager::getInstance(), MicrogameRegistry::getInstance(), Messenger::getInstance());
+
+		$this->registerCommands($adminForm);
+		$this->registerListeners($settings, $adminForm);
+
+		$this->mapEditors->enable();
+		$this->leaderboards->enable();
+
+		JoinManager::getInstance()->enable();
+
+		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask($this->leaderboards->refresh(...)), self::LEADERBOARD_REFRESH_TICKS);
+		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(SkinStorage::getInstance()->deleteUnusedSkins(...)), self::SKIN_CLEANUP_TICKS);
 	}
 
 	protected function onDisable() : void {
-		foreach (ArenaManager::getInstance()->getArenas() as $arena) {
-			$arena->close();
+		if (!isset($this->worlds)) { // the config is wrong
+			return;
 		}
-		$this->getConfig()->set("default-language", $this->translator->getDefaultLanguage()->getLocale());
-		$this->saveConfig();
-		MapTemplates::getInstance()->closeAll();
-		PlayerStorage::getInstance()->close();
+
+		ArenaManager::getInstance()->closeAll();
+		JoinManager::getInstance()->disable();
+
+		$this->mapEditors->disable();
+		$this->worlds->disable();
+
+		$this->playerDatabase->close(); // after the arenas, which save the statistics
 	}
 
-	public function getPrefix() : string {
-		return "§l§6Minerware§r";
+	private function loadConfig() : Settings {
+		$this->saveDefaultConfig();
+
+		try {
+			return Settings::fromArray($this->getConfig()->getAll());
+		} catch (ConfigLoadException | InvalidConfigException $e) {
+			$this->getLogger()->critical("Invalid config.yml: " . $e->getMessage());
+			throw new DisablePluginException();
+		}
 	}
 
-	public function getJoiner() : Joiner {
-		return $this->joiner;
+	private function createTexts(Settings $settings) : void {
+		$translator = (new LanguageStore($this))->createTranslator($settings->getDefaultLanguage());
+
+		Style::setInstance(new Style(MinerwareTheme::create(), $this->getLogger()));
+		Messenger::setInstance(new Messenger($translator));
+		TranslationRegistry::setInstance(new TranslationRegistry($translator));
 	}
 
-	public function getPendingRemovals() : PendingRemovals {
-		return $this->pendingRemovals;
+	private function createMaps() : void {
+		$folder = Path::join($this->getDataFolder(), self::MAPS_FOLDER);
+		$templatesFolder = Path::join($this->getDataFolder(), self::WORLD_TEMPLATES_FOLDER);
+
+		$this->worlds = new ArenaWorldManager($this, ArenaManager::getInstance(), self::PREFIX, $templatesFolder);
+		$this->maps = new MapManager($folder, $folder, $this->worlds->getTemplateManager(), $this->getLogger(), MinerwareMap::fromArray(...));
+		$this->mapEditors = new MapEditorManager($this);
 	}
 
-	public function getJoinSigns() : JoinSigns {
-		return $this->joinSigns;
+	private function createStorage(Settings $settings) : void {
+		$this->playerDatabase = new PlayerDatabase($this, $settings->getDatabase());
+		PlayerStorage::setInstance(new PlayerStorage($this->playerDatabase, $this->getLogger()));
+		SkinStorage::setInstance(new SkinStorage($this->playerDatabase, PlayerStorage::getInstance(), $this->getLogger()));
 	}
 
-	public function getLeaderboard() : Leaderboard {
-		return $this->leaderboard;
+	private function createLeaderboards() : void {
+		$this->removalRequests = new EntityRemovalRequests(static function (Player $player) : void {
+			Messenger::getInstance()->send($player, TranslationKeys::NPC_REMOVED);
+		});
+
+		$factory = new LeaderboardFactory($this, PlayerStorage::getInstance(), SkinStorage::getInstance(), Messenger::getInstance(), $this->removalRequests);
+
+		$this->leaderboards = $factory->createLeaderboards();
+		LeaderboardManager::registerEntities(self::PREFIX, fn () : LeaderboardManager => $this->leaderboards);
 	}
 
-	public function getTranslator() : Translator {
-		return $this->translator;
+	private function createJoinManager(Settings $settings) : void {
+		$serverLobby = new ServerLobby($this->getServer()->getWorldManager());
+		$joinFactory = new JoinFactory($this, $settings, Messenger::getInstance(), ArenaManager::getInstance(), $this->maps, $serverLobby);
+		$arenaFactory = new ArenaFactory($this->createArenaServices($settings), $this->worlds, $serverLobby, $this->maps);
+
+		JoinManager::setInstance($joinFactory->createJoinManager($arenaFactory, $this->removalRequests));
+	}
+
+	private function createArenaServices(Settings $settings) : ArenaServices {
+		return new ArenaServices(
+			settings: $settings,
+			messenger: Messenger::getInstance(),
+			microgames: MicrogameRegistry::getInstance(),
+			blockWriter: $settings->getBlockWriting()->createWriter($this->getServer()->getAsyncPool())
+		);
+	}
+
+	private function loadMaps() : void {
+		$this->worlds->enable();
+
+		$this->maps->saveDefaultMaps($this->getResources());
+		$this->maps->loadMaps();
+	}
+
+	private function connectDatabase() : void {
+		try {
+			$this->playerDatabase->connect();
+		} catch (DatabaseConnectException $e) {
+			$this->getLogger()->critical("Failed to connect to database: " . $e->getMessage());
+			throw new DisablePluginException();
+		}
+	}
+
+	private function registerCommands(ArenaAdminForm $adminForm) : void {
+		$this->getServer()->getCommandMap()->register($this->getName(), new MinerwareCommand(
+			$this,
+			Messenger::getInstance(),
+			ArenaManager::getInstance(),
+			$adminForm,
+			JoinManager::getInstance(),
+			$this->maps,
+			$this->mapEditors,
+			PlayerStorage::getInstance(),
+			$this->leaderboards,
+			$this->removalRequests
+		));
+	}
+
+	private function registerListeners(Settings $settings, ArenaAdminForm $adminForm) : void {
+		$pluginManager = $this->getServer()->getPluginManager();
+
+		$pluginManager->registerEvents(new StatisticsListener(PlayerStorage::getInstance(), SkinStorage::getInstance(), $this->leaderboards->refresh(...)), $this);
+		$pluginManager->registerEvents(new AdminPanelListener(ArenaManager::getInstance(), $adminForm, Messenger::getInstance()), $this);
+		$pluginManager->registerEvents(new LanguageListener(PlayerStorage::getInstance(), Messenger::getInstance()->getTranslator()), $this);
+
+		(new ArenaListener($this, ArenaManager::getInstance()))->enable();
+		if ($settings->getChatMode() === ChatMode::MATCH) {
+			(new ArenaChatListener($this, ArenaManager::getInstance(), self::EVERYONE_CHAT_PREFIX))->enable();
+		}
 	}
 }

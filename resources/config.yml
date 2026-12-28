@@ -14,35 +14,53 @@
 
 # Copyright 2022 © LatamPMDevs
 
-# Do not edit this value!
-# Only for internal use.
-config-version: 2
+# The language of the console, and of players whose Minecraft language is not in the languages folder and who have not
+# chosen one with /minerware language.
+default-language: en_US
 
-#Settings
-default-language: en_US #See languages folder
-server-ip: "yourserverip.net" #For scoreboard
+# What the scoreboard shows at the bottom.
+server-ip: "yourserverip.net"
+
+# How many matches there can be at once.
+max-arenas: 15
+
+# How many players a match needs to start, from 2 to 12.
+min-players: 2
+
+# Seconds from when there are enough players until the match starts, from 5 to 300.
+starting-time: 120
+
+# Seconds a player waits between two attempts to join, with the command, a sign or an NPC.
+join-cooldown: 2
+
+# Who reads what players write in a match:
+# - match: only their match, and the lobby only reads the lobby. Start a message with ! to write to the whole server.
+# - server: the whole server. Minerware doesn't touch the chat.
+chat: match
+
+# How the stages of the microgames are built:
+# - async: in another thread, so the server does less work at once. Stages take a few more ticks to appear.
+# - sync: at once, in the main thread. Choose it if async gives you problems.
+block-writing: async
 
 database:
-  # The database type. "sqlite" and "mysql" are supported.
+  # "sqlite" or "mysql".
   type: sqlite
 
-  # Edit these settings only if you choose "sqlite".
+  # Only for "sqlite".
   sqlite:
-    # The file name of the database in the plugin data folder.
-    # You can also put an absolute path here.
+    # In the folder of the plugin, unless it is an absolute path.
     file: database/Minerware.db
-  # Edit these settings only if you choose "mysql".
+
+  # Only for "mysql".
   mysql:
     host: 127.0.0.1
-    # Avoid using the "root" user for security reasons.
+    port: 3306
+    # Better not the "root" user, for security.
     username: root
+    # Always in quotes.
     password: ""
-    schema: your_schema
-  # The maximum number of simultaneous SQL queries
-  # Recommended: 1 for sqlite, 2 for MySQL. You may want to further increase this value if your MySQL connection is very slow.
-  worker-limit: 1
+    schema: minerware
 
-max-runtime-arenas: 15 #15 ~ 20 recommended.
-arena-starting-time: 120 #In seconds.
-minimum-starting-players: 2 #4 ~ 6 recommended.
-join-cooldown: 2 #In seconds, between join attempts of a player (command, signs, NPCs).
+  # How many queries run at once. 1 for sqlite; 2 for mysql, or more if its connection is very slow.
+  worker-limit: 1

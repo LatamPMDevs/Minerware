@@ -2,6 +2,7 @@ name: Minerware
 version: 1.0.0-beta4
 main: LatamPMDevs\minerware\Minerware
 api: "5.0.0"
+load: STARTUP # the worlds have its NPCs, so it is enabled before them
 authors:
   - IvanCraft623
   - JustJ0rd4n
@@ -28,6 +29,9 @@ permissions:
     default: true
   minerware.command.join:
     description: "Join a random arena"
+    default: true
+  minerware.command.leave:
+    description: "Leave your arena"
     default: true
   minerware.command.language:
     description: "Choose the language you see"

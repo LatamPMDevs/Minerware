@@ -22,71 +22,105 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena\phase;
 
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\gameplay\Countdown;
 use LatamPMDevs\minerware\arena\Arena;
-use LatamPMDevs\minerware\arena\microgame\Level;
-use pocketmine\utils\SingletonTrait;
-use function max;
+use LatamPMDevs\minerware\language\Placeholders;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use LatamPMDevs\minerware\microgame\Microgame;
+use LatamPMDevs\minerware\microgame\MicrogameType;
+use pocketmine\player\Player;
+use pocketmine\Server;
 
+/**
+ * Tells the players what comes next. The countdown waits while the last microgame is being cleared.
+ */
 final class InbetweenPhase extends PlayingPhase {
-	use SingletonTrait;
 
-	private const DURATION = 5; //seconds
+	private const DURATION_SECONDS = 5;
+	private const FIRST_COUNT_SECONDS = 3; //left when the next one is announced
+
+	private readonly Countdown $countdown;
+
+	public function __construct(Arena $arena) {
+		parent::__construct($arena);
+		$this->countdown = (new Countdown())->start(self::DURATION_SECONDS)->setPaused(); // first they see whether they won
+	}
 
 	public function getName() : string {
 		return "inbetween";
 	}
 
-	public function getDuration() : int {
-		return self::DURATION;
+	public function getNameKey() : string {
+		return TranslationKeys::TEXT_INBETWEEN;
 	}
 
-	protected function getMicrogameLine(Arena $arena) : string {
-		return "§e§fIn-between";
+	public function getCountdown() : Countdown {
+		return $this->countdown;
 	}
 
-	public function tick(Arena $arena) : void {
-		if ($arena->isBuildingStage()) {
-			# Async stage teardown/build still draining; hold the countdown.
-			return;
+	protected function areMicrogamesOver() : bool {
+		return $this->arena->getQueue()->getNext() === null;
+	}
+
+	public function tick(int $elapsedTicks) : ?MinerwarePhase {
+		$nextPhase = parent::tick($elapsedTicks);
+		if ($nextPhase !== null) {
+			return $nextPhase;
 		}
-		$players = $arena->getPlayers();
-		$translator = $arena->getPlugin()->getTranslator();
-		$total = max(1, $arena->getCountdown()->getTotal());
-		$countdown = $arena->getCountdown()->getRemaining();
-		if ($countdown <= max(1, $total - 2) && $arena->getQueue()->peek() === null) {
-			$arena->end();
-			return;
+
+		$this->countdown->tick();
+		if ($elapsedTicks === 0 || $elapsedTicks % Server::TARGET_TICKS_PER_SECOND !== 0) {
+			return null;
 		}
-		if ($countdown > 0) {
-			if ($countdown === $total) {
-				foreach ($players as $player) {
-					$player->sendTitle("§6MinerWare", $translator->translate($player, "game.arena.inbetween.credits"), 10, 10, 10);
-				}
-			} elseif ($countdown === $total - 1) {
-				foreach ($players as $player) {
-					$player->sendTitle("§1§2", $translator->translate($player, "game.arena.inbetween.winthemost"), 10, 10, 10);
-				}
-			} else {
-				$next = $arena->getNextMicrogameNonNull();
-				$isBoss = $next->getLevel() === Level::BOSS;
-				foreach ($players as $player) {
-					if ($isBoss) {
-						$player->sendTitle("§6BOSS GAME", "§c" . $next->getName(), 10, 10, 10);
-					} else {
-						$player->sendTitle("§k§4|||§r§6" . $countdown . "§k§4|||", "§5" . $next->getName(), 10, 10, 10);
-					}
-				}
-			}
+		$this->countdown->setPaused($this->arena->getBuildTracker()->isBuilding());
+		if ($this->countdown->isPaused()) {
+			return null;
 		}
-		if ($countdown <= 0) {
-			foreach ($players as $player) {
-				$player->sendTitle("§6GO", "", 10, 10, 10);
-			}
-			$arena->setPhase(IngamePhase::getInstance());
-			$arena->startNextMicrogame();
+
+		$remainingSeconds = $this->countdown->getRemainingSeconds();
+		if ($remainingSeconds > self::FIRST_COUNT_SECONDS) {
+			return null;
 		}
-		if ($arena->getPhase() === $this) {
-			$arena->getCountdown()->decrement();
+
+		$next = $this->arena->getQueue()->getNext();
+		if ($next === null) {
+			return new EndingPhase($this->arena, true);
 		}
+
+		foreach ($this->arena->getPlayers()->getActivePlayers() as $player) {
+			[$title, $subtitle] = $this->createTitle($player, $remainingSeconds, $next);
+			$player->sendTitle($title, $subtitle, self::TITLE_FADE_TICKS, self::TITLE_STAY_TICKS, self::TITLE_FADE_TICKS);
+		}
+
+		if ($remainingSeconds === 0) {
+			$microgame = $this->arena->getQueue()->takeNext();
+
+			return new IngamePhase($this->arena, new $microgame($this->arena));
+		}
+
+		return null;
+	}
+
+	/**
+	 * @param class-string<Microgame> $next
+	 * @return array{string, string} the title and the subtitle
+	 */
+	private function createTitle(Player $player, int $remainingSeconds, string $next) : array {
+		if ($remainingSeconds === 0) {
+			return [$this->messenger->render($player, TranslationKeys::GAME_ARENA_GO), ""];
+		}
+
+		$replacements = [Placeholders::MICROGAME => $this->translator->translate($player, $next::getNameKey())];
+		if ($next::getType() === MicrogameType::BOSS) {
+			return [
+				$this->messenger->render($player, TranslationKeys::GAME_ARENA_INBETWEEN_BOSS),
+				$this->messenger->render($player, TranslationKeys::GAME_ARENA_INBETWEEN_NEXT_BOSS, $replacements)
+			];
+		}
+
+		return [
+			$this->messenger->render($player, TranslationKeys::GAME_ARENA_INBETWEEN_COUNTDOWN, [Placeholders::SECONDS => $remainingSeconds]),
+			$this->messenger->render($player, TranslationKeys::GAME_ARENA_INBETWEEN_NEXT, $replacements)
+		];
 	}
 }

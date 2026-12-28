@@ -22,36 +22,31 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\args\RawStringArgument;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseCommand;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseSubCommand;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\constraint\InGameRequiredConstraint;
-use LatamPMDevs\minerware\Minerware;
-use pocketmine\command\CommandSender;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\CortexPE\Commando\args\RawStringArgument;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\join\JoinService;
+use LatamPMDevs\minerware\command\PlayerSubCommand;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use LatamPMDevs\minerware\Permissions;
 use pocketmine\player\Player;
-use function is_string;
 
-final class JoinCommand extends BaseSubCommand {
+/**
+ * @extends PlayerSubCommand<array{map?: string}>
+ */
+final class JoinCommand extends PlayerSubCommand {
 
-	public function __construct(private Minerware $plugin) {
-		parent::__construct("join", "Join an arena, on the map you choose if you name one.");
-		$this->setPermission("minerware.command.join");
+	private const ARGUMENT_MAP = "map";
+
+	public function __construct(Messenger $messenger, private readonly JoinService $joinService) {
+		parent::__construct($messenger, "join", TranslationKeys::COMMAND_JOIN_DESCRIPTION, Permissions::COMMAND_JOIN);
 	}
 
 	protected function prepare() : void {
-		$this->addConstraint(new InGameRequiredConstraint($this));
-		$this->registerArgument(0, new RawStringArgument("map", true));
+		parent::prepare();
+		$this->registerArgument(0, new RawStringArgument(self::ARGUMENT_MAP, true));
 	}
 
-	/**
-	 * @param Player $sender
-	 * @param array<string, mixed> $args
-	 */
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		$this->plugin->getJoiner()->join($sender, is_string($args["map"] ?? null) ? $args["map"] : null);
-	}
-
-	public function getParent() : BaseCommand {
-		return $this->parent;
+	protected function run(Player $player, array $args) : void {
+		$this->joinService->joinWithFilter($player, $args[self::ARGUMENT_MAP] ?? null);
 	}
 }

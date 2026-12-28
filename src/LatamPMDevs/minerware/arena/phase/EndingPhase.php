@@ -22,36 +22,130 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena\phase;
 
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Surface;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Tag;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\arena\phase\BasePhase;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\Ludus\gameplay\Countdown;
 use LatamPMDevs\minerware\arena\Arena;
-use LatamPMDevs\minerware\join\JoinResult;
-use pocketmine\utils\SingletonTrait;
+use LatamPMDevs\minerware\arena\handler\VoidRescueEventHandler;
+use LatamPMDevs\minerware\item\SpecialItems;
+use LatamPMDevs\minerware\join\PlayAgainListener;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\Placeholders;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use pocketmine\player\Player;
+use function array_key_first;
+use function count;
+use function str_repeat;
 
-final class EndingPhase extends ArenaPhase {
-	use SingletonTrait;
+/**
+ * Shows who won the match, and stays open while {@see PlayAgainListener} finds another one for everyone.
+ */
+final class EndingPhase extends BasePhase implements MinerwarePhase {
 
-	private const DURATION = 10; //seconds
+	public const RESULTS_SECONDS = 10;
+	public const SEARCH_SECONDS = 5; //to find another match for everyone
+	private const CLOSE_SECONDS = self::SEARCH_SECONDS + 1; //after the searches start, so none is left when the arena closes
+
+	private const PLAY_AGAIN_ITEM_SLOT = 7; //hotbar
+
+	private const SEPARATOR_LENGTH = 31; //characters
+
+	private const PLACE_MESSAGE_KEYS = [
+		1 => TranslationKeys::GAME_ARENA_TOP1,
+		2 => TranslationKeys::GAME_ARENA_TOP2,
+		3 => TranslationKeys::GAME_ARENA_TOP3
+	];
+
+	private readonly Messenger $messenger;
+
+	private readonly Translator $translator;
+
+	private readonly ArenaEventHandler $eventHandler;
+
+	private readonly Countdown $countdown;
+
+	/**
+	 * @param bool $isCompleted false if the match ends early because players left, so nobody wins
+	 */
+	public function __construct(
+		private readonly Arena $arena,
+		private readonly bool $isCompleted
+	) {
+		$this->messenger = $arena->getMessenger();
+		$this->translator = $this->messenger->getTranslator();
+		$this->eventHandler = new VoidRescueEventHandler($arena);
+		$this->countdown = (new Countdown())->start(self::RESULTS_SECONDS + self::CLOSE_SECONDS);
+	}
 
 	public function getName() : string {
 		return "ending";
 	}
 
-	public function getDuration() : int {
-		return self::DURATION;
+	public function getNameKey() : string {
+		return TranslationKeys::TEXT_PHASE_ENDING;
 	}
 
-	public function tick(Arena $arena) : void {
-		if ($arena->getCountdown()->getRemaining() > 0 || $arena->isBuildingStage()) {
-			$arena->getCountdown()->decrement();
-			return;
+	public function getEventHandler() : ArenaEventHandler {
+		return $this->eventHandler;
+	}
+
+	public function getCountdown() : Countdown {
+		return $this->countdown;
+	}
+
+	public function start() : void {
+		$players = $this->arena->getPlayers()->getActivePlayers();
+
+		if (!$this->isCompleted) {
+			$this->arena->broadcast(TranslationKeys::GAME_ARENA_ENDED_EARLY, system: true);
 		}
-		$plugin = $arena->getPlugin();
-		foreach ($arena->getPlayers() as $player) {
-			if ($plugin->getJoiner()->requeue($player) === JoinResult::JOINED) {
-				$arena->release($player);
-			} else {
-				$arena->kick($player);
+
+		$places = $this->arena->getScores()->getPlaces($players, count(self::PLACE_MESSAGE_KEYS));
+		$winners = $this->isCompleted ? $places[1] ?? [] : [];
+
+		$this->arena->notifyMatchEnd($winners);
+
+		foreach ($players as $player) {
+			$language = $this->translator->getLanguageOf($player);
+
+			$this->sendResults($player, $places);
+			if (isset($winners[$player->getId()])) {
+				$this->messenger->sendPlain($player, TranslationKeys::GAME_ARENA_YOU_WIN);
 			}
+			$player->getInventory()->setItem(Arena::LEAVE_ITEM_SLOT, SpecialItems::LEAVE_GAME_BED($language));
+			$player->getInventory()->setItem(self::PLAY_AGAIN_ITEM_SLOT, SpecialItems::PLAY_AGAIN($language));
 		}
-		$arena->close();
+	}
+
+	/**
+	 * @param array<int, non-empty-array<int, Player>> $places
+	 */
+	private function sendResults(Player $player, array $places) : void {
+		$separator = Style::getInstance()->render(Tag::DIM->value . str_repeat("-", self::SEPARATOR_LENGTH), Surface::DARK);
+
+		$player->sendMessage($separator);
+		foreach ($places as $place => $placed) {
+			$this->messenger->sendPlain($player, self::PLACE_MESSAGE_KEYS[$place], [
+				Placeholders::PLAYERS => $this->messenger->joinNames($player, $placed),
+				Placeholders::POINTS => $this->arena->getScores()->getScore($placed[array_key_first($placed)])
+			]);
+		}
+		$player->sendMessage($separator);
+	}
+
+	public function tick(int $elapsedTicks) : null {
+		if ($this->countdown->tick()) {
+			$this->arena->close(); // sends whoever is still here to the lobby
+		}
+
+		return null;
+	}
+
+	public function createScoreboard() : null {
+		return null;
 	}
 }

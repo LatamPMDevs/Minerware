@@ -22,42 +22,34 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseCommand;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseSubCommand;
-use LatamPMDevs\minerware\Minerware;
+use LatamPMDevs\minerware\command\MinerwareSubCommand;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\Placeholders;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use LatamPMDevs\minerware\Permissions;
 use pocketmine\command\CommandSender;
-use function spl_object_id;
 
-final class HelpCommand extends BaseSubCommand {
+final class HelpCommand extends MinerwareSubCommand {
 
-	public function __construct(private Minerware $plugin) {
-		parent::__construct("help", "Show the list of available commands.");
-		$this->setPermission("minerware.command.help");
-	}
-
-	protected function prepare() : void {
+	public function __construct(Messenger $messenger) {
+		parent::__construct($messenger, "help", TranslationKeys::COMMAND_HELP_DESCRIPTION, Permissions::COMMAND_HELP);
 	}
 
 	/**
 	 * @param array<string, mixed> $args
 	 */
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		$translator = $this->plugin->getTranslator();
-		$sender->sendMessage($translator->translate($sender, "command.help.header"));
-		$shown = [];
-		foreach ($this->parent->getSubCommands() as $subCommand) {
-			if (isset($shown[spl_object_id($subCommand)]) || !$subCommand->testPermissionSilent($sender)) {
-				continue;
-			}
-			$shown[spl_object_id($subCommand)] = true;
-			$sender->sendMessage($translator->translate($sender, "command.help.line", [
-				"{%name}" => $subCommand->getName(),
-				"{%description}" => $subCommand->getDescription()
-			]));
-		}
-	}
+		$this->messenger->send($sender, TranslationKeys::COMMAND_HELP_HEADER);
 
-	public function getParent() : BaseCommand {
-		return $this->parent;
+		foreach ($this->parent->getSubCommands() as $name => $subCommand) {
+			if (!$subCommand instanceof MinerwareSubCommand || $name !== $subCommand->getName() || !$subCommand->testPermissionSilent($sender)) {
+				continue; // an alias, or a command they can't use
+			}
+
+			$this->messenger->send($sender, TranslationKeys::COMMAND_HELP_LINE, [
+				Placeholders::NAME => $name,
+				Placeholders::DESCRIPTION => $this->translator->translate($sender, $subCommand->getDescriptionKey())
+			]);
+		}
 	}
 }

@@ -22,29 +22,67 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena;
 
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\jackmd\scorefactory\ScoreFactory;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Surface;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\EnderGames\EnderStyle\Tag;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\jackmd\scorefactory\ScoreFactory;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\Placeholders;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use pocketmine\player\Player;
+use WeakMap;
+use function array_map;
 use function array_slice;
 
 /**
- * Draws the scoreboard of an arena's players, ScoreFactory only sends the lines that changed.
+ * Draws the scoreboard of an arena's players. ScoreFactory only sends the lines that changed.
  */
 final class ScoreboardRenderer {
 
 	private const MAX_LINES = 15;
 
+	/** @var WeakMap<Player, true> those who see it. ScoreFactory also remembers the ones who disconnected */
+	private WeakMap $viewers;
+
+	public function __construct(
+		private readonly Messenger $messenger,
+		private readonly string $serverIp
+	) {
+		$this->viewers = new WeakMap();
+	}
+
 	public function update(Arena $arena) : void {
-		$linesOf = $arena->getPhase()->createScoreboard($arena);
-		foreach ($arena->getPlayers() as $player) {
-			if ($linesOf === null) {
-				ScoreFactory::removeObjective($player, true);
+		$createLines = $arena->getPhase()->createScoreboard();
+
+		foreach ($arena->getPlayers()->getActivePlayers() as $player) {
+			if ($createLines === null) {
+				$this->remove($player);
 				continue;
 			}
-			if (!ScoreFactory::hasObjective($player)) {
-				ScoreFactory::setObjective($player, '§l§eMinerWare');
+
+			if (!isset($this->viewers[$player])) {
+				$this->viewers[$player] = true;
+				ScoreFactory::setObjective($player, $this->messenger->render($player, TranslationKeys::SCOREBOARD_TITLE));
 				ScoreFactory::sendObjective($player);
 			}
-			ScoreFactory::setScoreLines($player, array_slice($linesOf($player), 0, self::MAX_LINES));
+
+			$serverIpLine = $this->messenger->getTranslator()->translate($player, TranslationKeys::SCOREBOARD_SERVER_IP, [Placeholders::IP => $this->serverIp]);
+			ScoreFactory::setScoreLines($player, array_map(
+				static fn (string $line) : string => Style::getInstance()->render($line, Surface::DARK),
+				array_slice([...$createLines($player), Tag::ERROR->value, $serverIpLine], 0, self::MAX_LINES)
+			));
 			ScoreFactory::sendLines($player);
+		}
+	}
+
+	public function remove(Player $player) : void {
+		if (!isset($this->viewers[$player])) {
+			return;
+		}
+
+		unset($this->viewers[$player]);
+		if ($player->isConnected()) {
+			ScoreFactory::removeObjective($player, true);
 		}
 	}
 }

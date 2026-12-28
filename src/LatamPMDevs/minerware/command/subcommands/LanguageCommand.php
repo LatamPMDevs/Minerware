@@ -22,64 +22,55 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseCommand;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\BaseSubCommand;
-use LatamPMDevs\minerware\libs\_eec78460fd20c565\CortexPE\Commando\constraint\InGameRequiredConstraint;
+use LatamPMDevs\minerware\libs\_70410cd6346d758d\IvanCraft623\languages\Language;
 use LatamPMDevs\minerware\command\args\LanguageArgument;
-use LatamPMDevs\minerware\database\PlayerStorage;
-use LatamPMDevs\minerware\Minerware;
-use pocketmine\command\CommandSender;
+use LatamPMDevs\minerware\command\PlayerSubCommand;
+use LatamPMDevs\minerware\language\Messenger;
+use LatamPMDevs\minerware\language\Placeholders;
+use LatamPMDevs\minerware\language\TranslationKeys;
+use LatamPMDevs\minerware\Permissions;
+use LatamPMDevs\minerware\storage\PlayerStorage;
 use pocketmine\player\Player;
-use function is_string;
 use function ucfirst;
 
-final class LanguageCommand extends BaseSubCommand {
+/**
+ * @extends PlayerSubCommand<array{language?: Language}>
+ */
+final class LanguageCommand extends PlayerSubCommand {
 
-	public function __construct(private Minerware $plugin) {
-		parent::__construct("language", "Choose the language you see.");
-		$this->setPermission("minerware.command.language");
+	private const ARGUMENT_LANGUAGE = "language";
+
+	public function __construct(Messenger $messenger, private readonly PlayerStorage $storage) {
+		parent::__construct($messenger, "language", TranslationKeys::COMMAND_LANGUAGE_DESCRIPTION, Permissions::COMMAND_LANGUAGE);
 	}
 
 	protected function prepare() : void {
-		$this->addConstraint(new InGameRequiredConstraint($this));
-		$this->registerArgument(0, new LanguageArgument($this->plugin));
+		parent::prepare();
+		$this->registerArgument(0, new LanguageArgument(self::ARGUMENT_LANGUAGE, $this->translator, true));
 	}
 
-	/**
-	 * @param Player $sender
-	 * @param array<string, mixed> $args
-	 */
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		$language = null;
-		$languages = $this->plugin->getTranslator()->getLanguages();
-		if (is_string($args["language"] ?? null)) {
-			$language = $this->plugin->getTranslator()->getLanguage($args["language"]);
-		}
+	protected function run(Player $player, array $args) : void {
+		$language = $args[self::ARGUMENT_LANGUAGE] ?? null;
 		if ($language === null) {
-			$list = "";
-			foreach ($languages as $lang) {
-				$list .= "§e- §a" . $lang->getLocale() . " §f(" . ucfirst($lang->getName()) . ")\n";
-			}
-
-			$sender->sendMessage($this->plugin->getTranslator()->translate(
-				$sender, "command.language.list", [
-					"{%list}" => $list
-				]
-			));
+			$this->sendLanguages($player);
 			return;
 		}
 
-		$translator = $this->plugin->getTranslator();
-		$translator->setPlayerLanguage($sender, $language);
-		PlayerStorage::getInstance()->setPlayerLanguage($sender, $language->getLocale());
-		$sender->sendMessage($translator->translate(
-			$sender, "command.language.changed", [
-				"{%language}" => $language->getName()
-			]
-		));
+		$this->translator->setPlayerLanguage($player, $language);
+		$this->storage->setPlayerLanguage($player->getUniqueId(), $language->getLocale());
+		$this->messenger->send($player, TranslationKeys::COMMAND_LANGUAGE_CHANGED, [Placeholders::LANGUAGE => $language->getName()]);
 	}
 
-	public function getParent() : BaseCommand {
-		return $this->parent;
+	private function sendLanguages(Player $player) : void {
+		$list = "";
+
+		foreach ($this->translator->getLanguages() as $language) {
+			$list .= $this->translator->translate($player, TranslationKeys::COMMAND_LANGUAGE_LINE, [
+				Placeholders::LOCALE => $language->getLocale(),
+				Placeholders::LANGUAGE => ucfirst($language->getName())
+			]) . "\n";
+		}
+
+		$this->messenger->send($player, TranslationKeys::COMMAND_LANGUAGE_LIST, [Placeholders::LIST => $list]);
 	}
 }
