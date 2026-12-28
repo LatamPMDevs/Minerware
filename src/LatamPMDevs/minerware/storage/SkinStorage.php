@@ -30,7 +30,6 @@ use LatamPMDevs\minerware\statistics\Statistic;
 use Logger;
 use pocketmine\entity\Skin;
 use pocketmine\player\Player;
-use pocketmine\utils\SingletonTrait;
 use poggit\libasynql\SqlError;
 use function array_keys;
 use function count;
@@ -41,7 +40,6 @@ use function time;
  * The skins of the best players, in the database, for their NPCs to wear while they are offline.
  */
 final class SkinStorage {
-	use SingletonTrait;
 
 	private const COLUMN_UUID = "uuid";
 	private const COLUMN_SKIN = "skin";
