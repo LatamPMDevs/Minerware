@@ -61,20 +61,27 @@ final readonly class PlayableArea {
 	 * Adds positive area(s) to this one (union).
 	 */
 	public function include(self ...$areas) : self {
-		$ludusAreas = array_map(static fn (self $area) : Area => $area->area, array_values($areas));
-		$composite = $this->area instanceof CompositeArea ? $this->area : new CompositeArea([$this->area]);
-
-		return new self($composite->include(...$ludusAreas));
+		return new self($this->toComposite()->include(...self::unwrap($areas)));
 	}
 
 	/**
 	 * Subtracts negative area(s) from this one (exclusion).
 	 */
 	public function exclude(self ...$areas) : self {
-		$ludusAreas = array_map(static fn (self $area) : Area => $area->area, array_values($areas));
-		$composite = $this->area instanceof CompositeArea ? $this->area : new CompositeArea([$this->area]);
+		return new self($this->toComposite()->exclude(...self::unwrap($areas)));
+	}
 
-		return new self($composite->exclude(...$ludusAreas));
+	private function toComposite() : CompositeArea {
+		return $this->area instanceof CompositeArea ? $this->area : new CompositeArea([$this->area]);
+	}
+
+	/**
+	 * @param array<self> $areas
+	 *
+	 * @return list<Area>
+	 */
+	private static function unwrap(array $areas) : array {
+		return array_map(static fn (self $area) : Area => $area->area, array_values($areas));
 	}
 
 	/**
