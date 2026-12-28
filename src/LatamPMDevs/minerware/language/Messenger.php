@@ -22,11 +22,11 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\language;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\EnderGames\EnderStyle\Style;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\EnderGames\EnderStyle\Surface;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\EnderGames\EnderStyle\TextFitter;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\EnderGames\EnderStyle\Theme;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\EnderGames\EnderStyle\Surface;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\EnderGames\EnderStyle\TextFitter;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\EnderGames\EnderStyle\Theme;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\languages\Translator;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 use pocketmine\utils\SingletonTrait;

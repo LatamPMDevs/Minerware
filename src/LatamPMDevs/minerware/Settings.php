@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\config\ConfigReader;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\config\InvalidConfigException;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\config\ConfigReader;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\config\InvalidConfigException;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\arena\ArenaRules;
 use LatamPMDevs\minerware\arena\ChatMode;

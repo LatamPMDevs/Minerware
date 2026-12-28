@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\admin;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\item\ItemTag;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\item\ItemTag;
 use LatamPMDevs\minerware\arena\ArenaManager;
 use LatamPMDevs\minerware\item\SpecialItems;
 use LatamPMDevs\minerware\language\Messenger;

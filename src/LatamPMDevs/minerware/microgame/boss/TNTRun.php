@@ -22,9 +22,8 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\microgame\boss;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\gameplay\Countdown;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\gameplay\Countdown;
 use LatamPMDevs\minerware\arena\Arena;
-use LatamPMDevs\minerware\arena\PlayableArea;
 use LatamPMDevs\minerware\block\BlockChanges;
 use LatamPMDevs\minerware\entity\ArenaFallingBlock;
 use LatamPMDevs\minerware\language\Placeholders;
@@ -88,13 +87,6 @@ final class TNTRun extends Microgame {
 
 	public function getDurationSeconds() : int {
 		return 100;
-	}
-
-	protected function createPlayableArea() : PlayableArea {
-		$map = $this->arena->getMap();
-		$minY = $map->getPlatformMinPos()->y;
-
-		return PlayableArea::cylinder($map->getCenter(), self::FLOOR_RADIUS, $minY, $this->getStartY() + self::FLOOR_SPACING);
 	}
 
 	protected function buildStage(BlockChanges $stage) : void {

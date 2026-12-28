@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\arena\ArenaManager as LudusArenaManager;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\arena\ArenaManager as LudusArenaManager;
 use LatamPMDevs\minerware\event\MatchEndEvent;
 use LatamPMDevs\minerware\event\MatchStartEvent;
 use LatamPMDevs\minerware\event\PlayerJoinArenaEvent;

@@ -22,11 +22,11 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\CortexPE\Commando\BaseCommand;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\editor\MapEditorManager;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\entity\EntityRemovalRequests;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\map\MapManager;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\CortexPE\Commando\BaseCommand;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\editor\MapEditorManager;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\entity\EntityRemovalRequests;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\map\MapManager;
 use LatamPMDevs\minerware\admin\ArenaAdminForm;
 use LatamPMDevs\minerware\arena\ArenaManager;
 use LatamPMDevs\minerware\command\subcommands\AdminCommand;

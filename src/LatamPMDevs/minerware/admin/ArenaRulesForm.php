@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\admin;
 
 use InvalidArgumentException;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\gameplay\rule\IntRule;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\jojoe77777\FormAPI\CustomForm;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\gameplay\rule\IntRule;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\jojoe77777\FormAPI\CustomForm;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\arena\ArenaRules;
 use LatamPMDevs\minerware\arena\phase\WaitingPhase;

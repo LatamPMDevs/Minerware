@@ -23,10 +23,10 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\map;
 
 use InvalidArgumentException;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\config\ConfigReader;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\config\InvalidConfigException;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\map\Map;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\world\SpawnPoint;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\config\ConfigReader;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\config\InvalidConfigException;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\map\Map;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\world\SpawnPoint;
 use LatamPMDevs\minerware\arena\PlayableArea;
 use pocketmine\math\Vector3;
 use function abs;

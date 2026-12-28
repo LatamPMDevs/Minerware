@@ -23,10 +23,10 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\arena\phase;
 
 use Closure;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\EnderGames\EnderStyle\Tag;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\languages\Translator;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\arena\ArenaEventHandler;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\arena\phase\BasePhase;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\EnderGames\EnderStyle\Tag;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\arena\phase\BasePhase;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\arena\handler\VoidRescueEventHandler;
 use LatamPMDevs\minerware\language\Messenger;

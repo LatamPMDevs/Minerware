@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\language;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\languages\Translator;
 use LatamPMDevs\minerware\storage\PlayerStorage;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerJoinEvent;

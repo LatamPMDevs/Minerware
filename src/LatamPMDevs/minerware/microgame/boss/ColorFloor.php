@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\microgame\boss;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\gameplay\PlayerScores;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\item\ItemTag;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\player\PlayerEquipment;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\gameplay\PlayerScores;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\item\ItemTag;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\player\PlayerEquipment;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\arena\PlayableArea;
 use LatamPMDevs\minerware\block\BlockChanges;

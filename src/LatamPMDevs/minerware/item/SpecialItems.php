@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\item;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\EnderGames\EnderStyle\Style;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\languages\Language;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\Ludus\item\ItemTag;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\languages\Language;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\Ludus\item\ItemTag;
 use LatamPMDevs\minerware\language\TranslationKeys;
 use pocketmine\block\utils\DyeColor;
 use pocketmine\block\VanillaBlocks;

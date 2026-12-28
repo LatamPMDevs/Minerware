@@ -22,11 +22,11 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\language;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\EnderGames\EnderStyle\Style;
 use ErrorException;
 use InvalidArgumentException;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\languages\Language;
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\languages\Language;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\IvanCraft623\languages\Translator;
 use pocketmine\errorhandler\ErrorToExceptionHandler;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\AssumptionFailedError;

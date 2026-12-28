@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\args;
 
-use LatamPMDevs\minerware\libs\_908c1c0e6df3b04e\CortexPE\Commando\args\StringEnumArgument;
+use LatamPMDevs\minerware\libs\_a163523cd99fda48\CortexPE\Commando\args\StringEnumArgument;
 use LatamPMDevs\minerware\statistics\Statistic;
 use pocketmine\command\CommandSender;
 use pocketmine\utils\AssumptionFailedError;
