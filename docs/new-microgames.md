@@ -72,19 +72,6 @@ gives them [another namespace](api.md#libraries).
 
 1. Register it in the constructor of `MicrogameRegistry`.
 2. Add its texts to every file of `resources/languages/`, run `composer generate-translation-keys` and use those constants.
-3. Add what it lets players do to `MicrogamePolicyTest`, and a test of who wins to `MicrogameResultTest`:
-
-```php
-public function testWhoeverIsOnTheGoldWinsStandOnGold() : void {
-	$microgame = $this->play(StandOnGold::class);
-	$winner = $this->getMatch()->getPlayers()[0];
-
-	$this->teleport($winner, $this->findBlock(BlockTypeIds::GOLD)->add(0.5, 1, 0.5));
-	$this->finishTime($microgame);
-
-	self::assertWinners([$winner], $microgame);
-}
-```
 
 ## What you can override
 
