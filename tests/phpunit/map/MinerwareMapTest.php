@@ -36,7 +36,7 @@ use const JSON_THROW_ON_ERROR;
 
 final class MinerwareMapTest extends TestCase {
 
-	private const MAPS_FOLDER = __DIR__ . "/../../../resources/maps/";
+	private const MAPS_FOLDER = __DIR__ . "/../../../maps/";
 
 	/**
 	 * @return array<string, mixed>

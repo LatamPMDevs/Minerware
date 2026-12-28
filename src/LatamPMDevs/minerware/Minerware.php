@@ -64,6 +64,7 @@ use pocketmine\scheduler\ClosureTask;
 use pocketmine\Server;
 use pocketmine\utils\ConfigLoadException;
 use Symfony\Component\Filesystem\Path;
+use function count;
 
 final class Minerware extends PluginBase {
 
@@ -200,8 +201,10 @@ final class Minerware extends PluginBase {
 	private function loadMaps() : void {
 		$this->worlds->enable();
 
-		$this->maps->saveDefaultMaps($this->getResources());
 		$this->maps->loadMaps();
+		if (count($this->maps->getMaps()) === 0) {
+			$this->getLogger()->warning("No maps loaded. Place map files in maps/ or create one with /minerware createmap");
+		}
 	}
 
 	private function connectDatabase() : void {

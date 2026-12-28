@@ -32,8 +32,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: axolotl-pm/pmmp-plugin-actions/publish-release@main
         with:
           artifact-id: ${{ needs.build.outputs.artifact-id }}
           plugin-name: ${{ needs.build.outputs.plugin-name }}
           pm-version:  ${{ needs.build.outputs.pm-version }}
+      - name: Upload maps archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd maps && zip -r ../Minerware-maps.zip .)
+          gh release upload "${{ github.ref_name }}" Minerware-maps.zip --clobber

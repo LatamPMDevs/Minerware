@@ -1,7 +1,7 @@
 # 🚀 Setup
 
-Drop `Minerware.phar` into `plugins/` and start the server. It needs PocketMine-MP 5 and PHP 8.2+, comes with four maps,
-and `config.yml` explains each option.
+Drop `Minerware.phar` into `plugins/`, add at least one map to `plugin_data/Minerware/maps/`, and start the server. It
+needs PocketMine-MP 5 and PHP 8.2+, and `config.yml` explains each option.
 
 ## 🚪 Joining
 
@@ -16,10 +16,15 @@ Each match has its own chat, and a message that starts with `!` reaches the whol
 
 ## 🗺️ Maps
 
-Any world with a platform of exactly `24x24` blocks works. Run `/minerware createmap <world>` and use the tools it gives
-you. Leave room for the cages of winners and losers: they are 7 blocks wide and 5 high.
+Maps are not bundled inside `Minerware.phar`. To use the four official maps (`City`, `Gladiator`, `Jungle`, `Jurassic`),
+download `Minerware-maps.zip` from the [Releases](https://github.com/LatamPMDevs/Minerware/releases) page (or copy the
+`.json` and `.zip` files from the [`maps/`](../maps) folder), extract them into `plugin_data/Minerware/maps/`, and restart
+the server.
 
-To remove a map, delete its `.json` and `.zip` from `maps/`. The four that come with the plugin return on the next start.
+To make your own map, any world with a platform of exactly `24x24` blocks works. Run `/minerware createmap <world>` and
+use the tools it gives you. Leave room for the cages of winners and losers: they are 7 blocks wide and 5 high.
+
+To remove a map, delete its `.json` and `.zip` from `plugin_data/Minerware/maps/` and restart.
 
 ## 🌍 Languages
 
