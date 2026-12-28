@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena\handler;
 
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\arena\ArenaEventHandler;
 use LatamPMDevs\minerware\arena\Arena;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\player\Player;

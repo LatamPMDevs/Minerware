@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\join;
 
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\join\JoinRefusal;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\join\JoinResult;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\join\StandardRefusal;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\join\JoinRefusal;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\join\JoinResult;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\join\StandardRefusal;
 use LatamPMDevs\minerware\language\Messenger;
 use LatamPMDevs\minerware\language\Placeholders;
 use LatamPMDevs\minerware\language\TranslationKeys;

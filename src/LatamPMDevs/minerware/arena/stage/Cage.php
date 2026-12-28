@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\arena\stage;
 
 use LatamPMDevs\minerware\arena\Arena;
+use LatamPMDevs\minerware\arena\PlayableArea;
 use LatamPMDevs\minerware\block\BlockChanges;
 use pocketmine\block\Block;
 use pocketmine\math\Vector3;
@@ -98,6 +99,17 @@ final class Cage {
 		$changes->addFill($max, new Vector3($min->x, $min->y, $max->z), $this->material);
 
 		return $changes;
+	}
+
+	public function isRaised() : bool {
+		return $this->isRaised;
+	}
+
+	public function getArea() : PlayableArea {
+		return PlayableArea::cuboid(
+			$this->position->subtract(self::RADIUS, 0, self::RADIUS),
+			$this->position->add(self::RADIUS, self::HEIGHT, self::RADIUS)
+		);
 	}
 
 	public function contains(Player $player) : bool {

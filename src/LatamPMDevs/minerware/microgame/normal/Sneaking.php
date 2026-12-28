@@ -66,7 +66,7 @@ final class Sneaking extends Microgame {
 	}
 
 	protected function update(int $elapsedTicks) : void {
-		$mustSneak = $this->getRemainingSeconds() <= $this->getDurationSeconds() - self::GRACE_SECONDS;
+		$mustSneak = $this->mustSneak();
 
 		foreach ($this->getRemainingPlayers() as $player) {
 			if ($mustSneak && !$player->isSneaking()) {
@@ -78,6 +78,10 @@ final class Sneaking extends Microgame {
 			$this->totalDistance += $position->distance($this->lastPositions[$player->getId()] ?? $position);
 			$this->lastPositions[$player->getId()] = $position;
 		}
+	}
+
+	private function mustSneak() : bool {
+		return $this->getRemainingSeconds() <= $this->getDurationSeconds() - self::GRACE_SECONDS;
 	}
 
 	protected function onTimeUp() : void {
@@ -94,7 +98,7 @@ final class Sneaking extends Microgame {
 	 */
 	public function onToggleSneak(PlayerToggleSneakEvent $event) : void {
 		$player = $event->getPlayer();
-		if (!$event->isSneaking() && $this->isPlaying($player)) {
+		if ($this->mustSneak() && !$event->isSneaking() && $this->isPlaying($player)) {
 			$this->cageAsLoser($player);
 		}
 	}

@@ -22,18 +22,18 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware;
 
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\CortexPE\Commando\PacketHooker;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\EnderGames\EnderStyle\Style;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\fakeblocks\FakeBlockManager;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\arena\ArenaChatListener;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\arena\ArenaListener;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\config\InvalidConfigException;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\editor\MapEditorManager;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\entity\EntityRemovalRequests;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\lobby\ServerLobby;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\map\MapManager;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\world\ArenaWorldManager;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\CortexPE\Commando\PacketHooker;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\fakeblocks\FakeBlockManager;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\arena\ArenaChatListener;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\arena\ArenaListener;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\config\InvalidConfigException;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\editor\MapEditorManager;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\entity\EntityRemovalRequests;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\lobby\ServerLobby;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\map\MapManager;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\world\ArenaWorldManager;
 use LatamPMDevs\minerware\admin\AdminPanelListener;
 use LatamPMDevs\minerware\admin\ArenaAdminForm;
 use LatamPMDevs\minerware\arena\ArenaFactory;
@@ -85,6 +85,8 @@ final class Minerware extends PluginBase {
 
 	private PlayerDatabase $playerDatabase;
 
+	private SkinStorage $skins;
+
 	private LeaderboardManager $leaderboards;
 
 	private EntityRemovalRequests $removalRequests;
@@ -115,7 +117,7 @@ final class Minerware extends PluginBase {
 		JoinManager::getInstance()->enable();
 
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask($this->leaderboards->refresh(...)), self::LEADERBOARD_REFRESH_TICKS);
-		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(SkinStorage::getInstance()->deleteUnusedSkins(...)), self::SKIN_CLEANUP_TICKS);
+		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask($this->skins->deleteUnusedSkins(...)), self::SKIN_CLEANUP_TICKS);
 	}
 
 	protected function onDisable() : void {
@@ -144,9 +146,10 @@ final class Minerware extends PluginBase {
 	}
 
 	private function createTexts(Settings $settings) : void {
+		Style::setInstance(new Style(MinerwareTheme::create(), $this->getLogger()));
+
 		$translator = (new LanguageStore($this))->createTranslator($settings->getDefaultLanguage());
 
-		Style::setInstance(new Style(MinerwareTheme::create(), $this->getLogger()));
 		Messenger::setInstance(new Messenger($translator));
 		TranslationRegistry::setInstance(new TranslationRegistry($translator));
 	}
@@ -163,7 +166,7 @@ final class Minerware extends PluginBase {
 	private function createStorage(Settings $settings) : void {
 		$this->playerDatabase = new PlayerDatabase($this, $settings->getDatabase());
 		PlayerStorage::setInstance(new PlayerStorage($this->playerDatabase, $this->getLogger()));
-		SkinStorage::setInstance(new SkinStorage($this->playerDatabase, PlayerStorage::getInstance(), $this->getLogger()));
+		$this->skins = new SkinStorage($this->playerDatabase, PlayerStorage::getInstance(), $this->getLogger());
 	}
 
 	private function createLeaderboards() : void {
@@ -171,7 +174,7 @@ final class Minerware extends PluginBase {
 			Messenger::getInstance()->send($player, TranslationKeys::NPC_REMOVED);
 		});
 
-		$factory = new LeaderboardFactory($this, PlayerStorage::getInstance(), SkinStorage::getInstance(), Messenger::getInstance(), $this->removalRequests);
+		$factory = new LeaderboardFactory($this, PlayerStorage::getInstance(), $this->skins, Messenger::getInstance(), $this->removalRequests);
 
 		$this->leaderboards = $factory->createLeaderboards();
 		LeaderboardManager::registerEntities(self::PREFIX, fn () : LeaderboardManager => $this->leaderboards);
@@ -228,7 +231,7 @@ final class Minerware extends PluginBase {
 	private function registerListeners(Settings $settings, ArenaAdminForm $adminForm) : void {
 		$pluginManager = $this->getServer()->getPluginManager();
 
-		$pluginManager->registerEvents(new StatisticsListener(PlayerStorage::getInstance(), SkinStorage::getInstance(), $this->leaderboards->refresh(...)), $this);
+		$pluginManager->registerEvents(new StatisticsListener(PlayerStorage::getInstance(), $this->skins, $this->leaderboards->refresh(...)), $this);
 		$pluginManager->registerEvents(new AdminPanelListener(ArenaManager::getInstance(), $adminForm, Messenger::getInstance()), $this);
 		$pluginManager->registerEvents(new LanguageListener(PlayerStorage::getInstance(), Messenger::getInstance()->getTranslator()), $this);
 

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\CortexPE\Commando\args\RawStringArgument;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\CortexPE\Commando\args\RawStringArgument;
 use LatamPMDevs\minerware\command\MinerwareSubCommand;
 use LatamPMDevs\minerware\language\Messenger;
 use LatamPMDevs\minerware\language\Placeholders;

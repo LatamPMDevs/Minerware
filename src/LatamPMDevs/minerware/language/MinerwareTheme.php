@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\language;
 
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\EnderGames\EnderStyle\SurfacePalette;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\EnderGames\EnderStyle\Tag;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\EnderGames\EnderStyle\TextColor;
-use LatamPMDevs\minerware\libs\_80843e1e7738c073\EnderGames\EnderStyle\Theme;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\EnderGames\EnderStyle\SurfacePalette;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\EnderGames\EnderStyle\Tag;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\EnderGames\EnderStyle\TextColor;
+use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\EnderGames\EnderStyle\Theme;
 use pocketmine\utils\TextFormat;
 
 /**

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\arena\stage;
 
 use LatamPMDevs\minerware\arena\Arena;
+use LatamPMDevs\minerware\arena\PlayableArea;
 use LatamPMDevs\minerware\map\MinerwareMap;
 use pocketmine\block\utils\DyeColor;
 use pocketmine\block\VanillaBlocks;
@@ -40,6 +41,14 @@ final class Cages {
 	public function __construct(Arena $arena, MinerwareMap $map) {
 		$this->winners = new Cage($arena, $map->getWinnersCage(), VanillaBlocks::STAINED_GLASS()->setColor(DyeColor::LIME));
 		$this->losers = new Cage($arena, $map->getLosersCage(), VanillaBlocks::STAINED_GLASS()->setColor(DyeColor::RED));
+	}
+
+	public function isRaised() : bool {
+		return $this->winners->isRaised() || $this->losers->isRaised();
+	}
+
+	public function getArea() : PlayableArea {
+		return $this->winners->getArea()->include($this->losers->getArea());
 	}
 
 	public function contains(Player $player) : bool {
