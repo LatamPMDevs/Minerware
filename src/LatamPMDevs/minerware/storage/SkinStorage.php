@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace LatamPMDevs\minerware\storage;
 
 use Closure;
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\leaderboard\LeaderboardEntry;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\leaderboard\LeaderboardEntry;
 use LatamPMDevs\minerware\statistics\LeaderboardFactory;
 use LatamPMDevs\minerware\statistics\LeaderboardPeriod;
 use LatamPMDevs\minerware\statistics\Statistic;
@@ -31,7 +31,7 @@ use Logger;
 use pocketmine\entity\Skin;
 use pocketmine\player\Player;
 use pocketmine\utils\SingletonTrait;
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\poggit\libasynql\SqlError;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\poggit\libasynql\SqlError;
 use function array_keys;
 use function count;
 use function is_string;

@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena\phase;
 
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\arena\ArenaEventHandler;
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\arena\phase\PhasePolicy;
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\gameplay\Countdown;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\arena\phase\PhasePolicy;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\gameplay\Countdown;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\language\Placeholders;
 use LatamPMDevs\minerware\language\TranslationKeys;

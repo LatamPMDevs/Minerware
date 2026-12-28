@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena\handler;
 
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\arena\ArenaEventHandler;
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\Ludus\item\ItemTag;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\Ludus\item\ItemTag;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\item\SpecialItems;
 use pocketmine\event\player\PlayerItemUseEvent;

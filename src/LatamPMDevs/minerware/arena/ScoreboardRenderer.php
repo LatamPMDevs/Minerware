@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena;
 
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\EnderGames\EnderStyle\Style;
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\EnderGames\EnderStyle\Surface;
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\EnderGames\EnderStyle\Tag;
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\jackmd\scorefactory\ScoreFactory;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\EnderGames\EnderStyle\Surface;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\EnderGames\EnderStyle\Tag;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\jackmd\scorefactory\ScoreFactory;
 use LatamPMDevs\minerware\language\Messenger;
 use LatamPMDevs\minerware\language\Placeholders;
 use LatamPMDevs\minerware\language\TranslationKeys;

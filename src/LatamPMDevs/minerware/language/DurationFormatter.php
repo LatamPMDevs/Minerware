@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\language;
 
-use LatamPMDevs\minerware\libs\_3ee2649b339416d5\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_80843e1e7738c073\IvanCraft623\languages\Translator;
 use pocketmine\command\CommandSender;
 use function count;
 use function implode;
