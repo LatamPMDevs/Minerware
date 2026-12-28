@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\arena\phase;
 
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\EnderGames\EnderStyle\Style;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\EnderGames\EnderStyle\Surface;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\EnderGames\EnderStyle\Tag;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\languages\Translator;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\arena\ArenaEventHandler;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\arena\phase\BasePhase;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\gameplay\Countdown;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\EnderGames\EnderStyle\Surface;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\EnderGames\EnderStyle\Tag;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\arena\ArenaEventHandler;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\arena\phase\BasePhase;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\gameplay\Countdown;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\arena\handler\VoidRescueEventHandler;
 use LatamPMDevs\minerware\item\SpecialItems;

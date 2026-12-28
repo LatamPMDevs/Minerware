@@ -22,18 +22,18 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware;
 
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\CortexPE\Commando\PacketHooker;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\EnderGames\EnderStyle\Style;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\fakeblocks\FakeBlockManager;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\arena\ArenaChatListener;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\arena\ArenaListener;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\config\InvalidConfigException;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\editor\MapEditorManager;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\entity\EntityRemovalRequests;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\lobby\ServerLobby;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\map\MapManager;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\world\ArenaWorldManager;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\CortexPE\Commando\PacketHooker;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\EnderGames\EnderStyle\Style;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\fakeblocks\FakeBlockManager;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\arena\ArenaChatListener;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\arena\ArenaListener;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\config\InvalidConfigException;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\editor\MapEditorManager;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\entity\EntityRemovalRequests;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\leaderboard\LeaderboardManager;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\lobby\ServerLobby;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\map\MapManager;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\world\ArenaWorldManager;
 use LatamPMDevs\minerware\admin\AdminPanelListener;
 use LatamPMDevs\minerware\admin\ArenaAdminForm;
 use LatamPMDevs\minerware\arena\ArenaFactory;
@@ -64,6 +64,7 @@ use pocketmine\scheduler\ClosureTask;
 use pocketmine\Server;
 use pocketmine\utils\ConfigLoadException;
 use Symfony\Component\Filesystem\Path;
+use function count;
 
 final class Minerware extends PluginBase {
 
@@ -200,8 +201,10 @@ final class Minerware extends PluginBase {
 	private function loadMaps() : void {
 		$this->worlds->enable();
 
-		$this->maps->saveDefaultMaps($this->getResources());
 		$this->maps->loadMaps();
+		if (count($this->maps->getMaps()) === 0) {
+			$this->getLogger()->warning("No maps loaded. Place map files in maps/ or create one with /minerware createmap");
+		}
 	}
 
 	private function connectDatabase() : void {

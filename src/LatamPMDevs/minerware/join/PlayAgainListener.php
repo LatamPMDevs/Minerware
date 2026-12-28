@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\join;
 
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\item\ItemTag;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\join\JoinService;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\item\ItemTag;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\join\JoinService;
 use LatamPMDevs\minerware\arena\Arena;
 use LatamPMDevs\minerware\arena\phase\EndingPhase;
 use LatamPMDevs\minerware\event\MatchEndEvent;

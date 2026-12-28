@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\subcommands;
 
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\entity\EntityRemovalRequests;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\entity\EntityRemovalRequests;
 use LatamPMDevs\minerware\command\PlayerSubCommand;
 use LatamPMDevs\minerware\language\Messenger;
 use LatamPMDevs\minerware\language\Placeholders;

@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\microgame\element;
 
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\fakeblocks\FakeBlock;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\fakeblocks\FakeBlockManager;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\gameplay\PlayerScores;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\fakeblocks\FakeBlock;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\fakeblocks\FakeBlockManager;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\gameplay\PlayerScores;
 use LatamPMDevs\minerware\block\BlockChanges;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\math\Facing;

@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\command\args;
 
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\CortexPE\Commando\args\StringEnumArgument;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\languages\Language;
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\languages\Translator;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\CortexPE\Commando\args\StringEnumArgument;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\languages\Language;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\languages\Translator;
 use pocketmine\command\CommandSender;
 use pocketmine\utils\AssumptionFailedError;
 use function array_map;

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace LatamPMDevs\minerware\microgame\normal;
 
-use LatamPMDevs\minerware\libs\_67858f21a9f1ffba\IvanCraft623\Ludus\player\PlayerEquipment;
+use LatamPMDevs\minerware\libs\_1a19a386968f7c7c\IvanCraft623\Ludus\player\PlayerEquipment;
 use LatamPMDevs\minerware\block\BlockChanges;
 use LatamPMDevs\minerware\language\TranslationKeys;
 use LatamPMDevs\minerware\microgame\CombatMicrogame;
