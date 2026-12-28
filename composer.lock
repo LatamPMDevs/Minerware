@@ -693,12 +693,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/IvanCraft623/Ludus.git",
-                "reference": "43deeda498fec41d2551b8e8a19cb5255ecc53a8"
+                "reference": "128108c940ad3c7fc8ccd7bd00c1a4203d707dcc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/IvanCraft623/Ludus/zipball/43deeda498fec41d2551b8e8a19cb5255ecc53a8",
-                "reference": "43deeda498fec41d2551b8e8a19cb5255ecc53a8",
+                "url": "https://api.github.com/repos/IvanCraft623/Ludus/zipball/128108c940ad3c7fc8ccd7bd00c1a4203d707dcc",
+                "reference": "128108c940ad3c7fc8ccd7bd00c1a4203d707dcc",
                 "shasum": ""
             },
             "require": {
@@ -747,7 +747,7 @@
                 "source": "https://github.com/IvanCraft623/Ludus/tree/v0.2.0",
                 "issues": "https://github.com/IvanCraft623/Ludus/issues"
             },
-            "time": "2026-12-28T17:53:22+00:00"
+            "time": "2026-12-28T19:10:00+00:00"
         },
         {
             "name": "latampmdevs/formapi",
